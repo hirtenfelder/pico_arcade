@@ -1,9 +1,9 @@
 # Pico 2 Arcade Mini Games
 
 All games are played using the BOOTSEL button on the Raspberry Pi Pico 2
-and shown on a 128x160 ST7735 display: Dino Run, Sky Hopper, Traffic Jam,
-Blackjack, Snake, Star Defender, and Lunar Lander. The display is rotated to
-landscape. Each game is implemented in its own C file.
+and shown on a 128x160 ST7735 display: Picolino, Dino Run, Sky Hopper,
+Traffic Jam, Blackjack, Snake, Star Defender, and Lunar Lander. The display is
+rotated to landscape. Each game is implemented in its own C file.
 
 Only two hardware components are required to play: the
 [Raspberry Pi Pico 2](https://www.raspberrypi.com/products/raspberry-pi-pico-2/)
@@ -24,6 +24,19 @@ In the game menu, tap BOOTSEL to move through the games and hold it for about
 the Game Over panel slides in from the bottom; BOOTSEL input is ignored during
 the animation and until the button is released. On the Game Over screen, tap
 to retry or hold BOOTSEL to return to the menu.
+
+### Picolino
+
+Help Picolino run through a colorful side-scrolling world. Tap BOOTSEL for a
+short jump or hold it for a higher jump. Avoid crabs, foxes, turtles, and pits;
+collect coins on the more frequent floating platforms. On hills,
+Picolino runs a little slower uphill and faster downhill. The score counts
+coins only: collecting one adds a coin, and stomping a fox or turtle awards
+three. Touching a crab or hitting a fox or turtle from the side ends the run.
+The HUD shows the best coin score. Foxes and turtles walk slowly across the
+screen. Sparse trees and flowers are scattered across the scrolling background.
+
+<img src="screenshots/picolino.png" width="320" alt="Picolino example screen">
 
 ### Dino Run
 

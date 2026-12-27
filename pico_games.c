@@ -26,7 +26,7 @@
 #define PIN_LCD_BACKLIGHT 13
 #define FRAME_MS 33
 #define GAME_OVER_ANIMATION_SECONDS 0.8f
-#define MENU_GAME_COUNT 7
+#define MENU_GAME_COUNT 8
 #define MENU_BACKGROUND 0x2104
 #define MENU_PANEL 0x39A7
 #define MENU_PANEL_EDGE 0x5AEB
@@ -47,6 +47,13 @@
 #define MENU_ICON_LANDER 0x923C
 #define MENU_ICON_LANDER_DARK 0x38AB
 #define MENU_ICON_LANDER_LIGHT 0xFFFF
+#define MENU_ICON_PICOLINO_BODY 0x2116
+#define MENU_ICON_PICOLINO_DARK 0x1082
+#define MENU_ICON_PICOLINO_FACE 0xFDB6
+#define MENU_ICON_PICOLINO_BOOT 0x7800
+#define MENU_ICON_PICOLINO_CAP 0xF800
+#define MENU_ICON_PICOLINO_PACK 0xA145
+#define MENU_ICON_PICOLINO_SCARF 0xFFE0
 
 enum app_state {
     APP_MENU,
@@ -59,6 +66,7 @@ static uint8_t framebuffer[SCREEN_WIDTH * SCREEN_HEIGHT * 2];
 static enum app_state app_state = APP_MENU;
 static size_t selected_game_index;
 static const game_t *const games[MENU_GAME_COUNT] = {
+    &picolino_game,
     &dino_game,
     &skyhopper_game,
     &trafficjam_game,
@@ -290,6 +298,20 @@ static void draw_menu_icon_rect(int origin_x, int origin_y, int x, int y,
 
 static void draw_menu_icon(size_t game_index, int x, int y, int scale) {
     if (game_index == 0) {
+        draw_menu_icon_rect(x, y, 4, 3, 5, 6, scale, MENU_ICON_PICOLINO_DARK);
+        draw_menu_icon_rect(x, y, 5, 4, 4, 4, scale, MENU_ICON_PICOLINO_FACE);
+        draw_menu_icon_rect(x, y, 4, 2, 6, 2, scale, MENU_ICON_PICOLINO_DARK);
+        draw_menu_icon_rect(x, y, 5, 2, 4, 1, scale, MENU_ICON_PICOLINO_CAP);
+        draw_menu_icon_rect(x, y, 6, 5, 1, 1, scale, COLOR_BLACK);
+        draw_menu_icon_rect(x, y, 1, 8, 3, 2, scale, MENU_ICON_PICOLINO_PACK);
+        draw_menu_icon_rect(x, y, 3, 8, 7, 2, scale, MENU_ICON_PICOLINO_BODY);
+        draw_menu_icon_rect(x, y, 2, 8, 3, 1, scale, MENU_ICON_PICOLINO_BODY);
+        draw_menu_icon_rect(x, y, 4, 8, 5, 1, scale, MENU_ICON_PICOLINO_SCARF);
+        draw_menu_icon_rect(x, y, 4, 10, 2, 1, scale, MENU_ICON_PICOLINO_DARK);
+        draw_menu_icon_rect(x, y, 8, 10, 2, 1, scale, MENU_ICON_PICOLINO_DARK);
+        draw_menu_icon_rect(x, y, 3, 11, 3, 1, scale, MENU_ICON_PICOLINO_BOOT);
+        draw_menu_icon_rect(x, y, 8, 11, 3, 1, scale, MENU_ICON_PICOLINO_BOOT);
+    } else if (game_index == 1) {
         draw_menu_icon_rect(x, y, 0, 5, 3, 2, scale, COLOR_DINO_DARK);
         draw_menu_icon_rect(x, y, 2, 4, 7, 5, scale, COLOR_DINO_DARK);
         draw_menu_icon_rect(x, y, 6, 2, 4, 4, scale, COLOR_DINO_DARK);
@@ -301,7 +323,7 @@ static void draw_menu_icon(size_t game_index, int x, int y, int scale) {
         draw_menu_icon_rect(x, y, 9, 4, 2, 1, scale, COLOR_DINO);
         draw_menu_icon_rect(x, y, 4, 7, 4, 1, scale, MENU_ICON_DINO_BELLY);
         draw_menu_icon_rect(x, y, 9, 3, 1, 1, scale, COLOR_BLACK);
-    } else if (game_index == 1) {
+    } else if (game_index == 2) {
         draw_menu_icon_rect(x, y, 1, 5, 6, 4, scale, COLOR_DINO_DARK);
         draw_menu_icon_rect(x, y, 6, 2, 4, 5, scale, COLOR_DINO_DARK);
         draw_menu_icon_rect(x, y, 0, 6, 2, 2, scale, COLOR_DINO_DARK);
@@ -313,7 +335,7 @@ static void draw_menu_icon(size_t game_index, int x, int y, int scale) {
         draw_menu_icon_rect(x, y, 8, 3, 1, 1, scale, COLOR_BLACK);
         draw_menu_icon_rect(x, y, 4, 10, 2, 1, scale, COLOR_ACCENT);
         draw_menu_icon_rect(x, y, 7, 10, 2, 1, scale, COLOR_ACCENT);
-    } else if (game_index == 2) {
+    } else if (game_index == 3) {
         draw_menu_icon_rect(x, y, 3, 0, 6, 12, scale, MENU_ICON_CAR_SHADE);
         draw_menu_icon_rect(x, y, 2, 3, 8, 7, scale, MENU_ICON_CAR_SHADE);
         draw_menu_icon_rect(x, y, 4, 1, 4, 10, scale, COLOR_CAR);
@@ -324,7 +346,7 @@ static void draw_menu_icon(size_t game_index, int x, int y, int scale) {
         draw_menu_icon_rect(x, y, 7, 0, 1, 1, scale, COLOR_BIRD);
         draw_menu_icon_rect(x, y, 4, 10, 1, 1, scale, MENU_ICON_ENGINE);
         draw_menu_icon_rect(x, y, 7, 10, 1, 1, scale, MENU_ICON_ENGINE);
-    } else if (game_index == 3) {
+    } else if (game_index == 4) {
         draw_menu_icon_rect(x, y, 0, 2, 7, 10, scale, MENU_ICON_CARD_EDGE);
         draw_menu_icon_rect(x, y, 1, 3, 5, 8, scale, MENU_ICON_CARD_BACK);
         draw_menu_icon_rect(x, y, 3, 0, 8, 11, scale, MENU_ICON_CARD_EDGE);
@@ -333,7 +355,7 @@ static void draw_menu_icon(size_t game_index, int x, int y, int scale) {
         draw_menu_icon_rect(x, y, 4, 3, 3, 1, scale, COLOR_CAR);
         draw_menu_icon_rect(x, y, 5, 4, 1, 2, scale, COLOR_CAR);
         draw_menu_icon_rect(x, y, 8, 7, 1, 1, scale, COLOR_ACCENT);
-    } else if (game_index == 4) {
+    } else if (game_index == 5) {
         draw_menu_icon_rect(x, y, 0, 7, 3, 3, scale, MENU_ICON_SNAKE_SHADE);
         draw_menu_icon_rect(x, y, 3, 7, 3, 3, scale, MENU_ICON_SNAKE_BODY);
         draw_menu_icon_rect(x, y, 3, 4, 3, 3, scale, MENU_ICON_SNAKE_SHADE);
@@ -342,7 +364,7 @@ static void draw_menu_icon(size_t game_index, int x, int y, int scale) {
         draw_menu_icon_rect(x, y, 6, 2, 3, 3, scale, MENU_ICON_SNAKE_HEAD);
         draw_menu_icon_rect(x, y, 9, 3, 1, 1, scale, COLOR_BLACK);
         draw_menu_icon_rect(x, y, 9, 5, 1, 1, scale, COLOR_BLACK);
-    } else if (game_index == 5) {
+    } else if (game_index == 6) {
         draw_menu_icon_rect(x, y, 0, 8, 2, 2, scale, COLOR_ACCENT);
         draw_menu_icon_rect(x, y, 10, 2, 2, 2, scale, COLOR_ACCENT);
         draw_menu_icon_rect(x, y, 4, 10, 2, 2, scale, MENU_ICON_ENGINE);
@@ -356,7 +378,7 @@ static void draw_menu_icon(size_t game_index, int x, int y, int scale) {
         draw_menu_icon_rect(x, y, 1, 8, 3, 2, scale, MENU_ICON_SHIP);
         draw_menu_icon_rect(x, y, 8, 8, 3, 2, scale, MENU_ICON_SHIP);
         draw_menu_icon_rect(x, y, 5, 3, 2, 3, scale, MENU_ICON_SHIP_LIGHT);
-    } else {
+    } else if (game_index == 7) {
         draw_menu_icon_rect(x, y, 0, 10, 12, 2, scale, COLOR_MUTED);
         draw_menu_icon_rect(x, y, 2, 9, 8, 1, scale, COLOR_ACCENT);
         draw_menu_icon_rect(x, y, 3, 7, 2, 3, scale, MENU_ICON_LANDER_DARK);
@@ -376,7 +398,7 @@ static void draw_menu(void) {
     ui_fill_rect(0, 0, SCREEN_WIDTH, 3, COLOR_ACCENT);
     ui_draw_text(14, 5, "PICO ARCADE", MENU_TEXT, 2);
     ui_draw_text(10, 26, "SELECT GAME", MENU_MUTED, 1);
-    const char page[] = {(char)('1' + selected_game_index), '/', '7', '\0'};
+    const char page[] = {(char)('1' + selected_game_index), '/', '8', '\0'};
     ui_draw_text(130, 26, page, COLOR_ACCENT, 1);
 
     ui_fill_rect(12, 39, 136, 49, COLOR_ACCENT);
@@ -385,10 +407,10 @@ static void draw_menu(void) {
     draw_menu_icon(selected_game_index, 27, 52, 2);
     ui_draw_text(58, 59, games[selected_game_index]->name, MENU_TEXT, 1);
 
-    const int progress_x = 19;
+    const int progress_x = 18;
     for (size_t i = 0; i < MENU_GAME_COUNT; ++i) {
         const uint16_t color = i == selected_game_index ? COLOR_ACCENT : MENU_PANEL_EDGE;
-        ui_fill_rect(progress_x + (int)i * 18, 95, 14, 3, color);
+        ui_fill_rect(progress_x + (int)i * 16, 95, 12, 3, color);
     }
 
     ui_draw_text(41, 105, "TAP NEXT GAME", MENU_TEXT, 1);
@@ -509,6 +531,7 @@ int main(void) {
         const bool tap = button_released && !button_press_was_long;
         const game_input_t input = {
             .pressed = button_edge,
+            .down = button_pressed,
             .tap = tap,
             .long_press = long_press
         };

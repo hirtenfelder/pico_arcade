@@ -26,7 +26,8 @@
   game list/controls/example image in `README.md`. Keep the page counter and
   menu progress indicators sized for the new game count.
 - BOOTSEL taps cycle games in the menu and start a game with a hold of about
-  0.6 seconds. In-game actions use the `game_input_t` events.
+  0.6 seconds. In-game actions use `game_input_t`; `pressed` is an edge event
+  and `down` remains true while BOOTSEL is held.
 - The shared framebuffer is 160x128x2 bytes (40 KiB). Game state is module
   local; do not add another full-screen buffer unless necessary.
 
