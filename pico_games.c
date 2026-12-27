@@ -67,12 +67,12 @@ static enum app_state app_state = APP_MENU;
 static size_t selected_game_index;
 static const game_t *const games[MENU_GAME_COUNT] = {
     &picolino_game,
+    &stardefender_game,
     &dino_game,
     &skyhopper_game,
     &trafficjam_game,
     &blackjack_game,
     &snake_game,
-    &stardefender_game,
     &lunarlander_game
 };
 
@@ -311,7 +311,7 @@ static void draw_menu_icon(size_t game_index, int x, int y, int scale) {
         draw_menu_icon_rect(x, y, 8, 10, 2, 1, scale, MENU_ICON_PICOLINO_DARK);
         draw_menu_icon_rect(x, y, 3, 11, 3, 1, scale, MENU_ICON_PICOLINO_BOOT);
         draw_menu_icon_rect(x, y, 8, 11, 3, 1, scale, MENU_ICON_PICOLINO_BOOT);
-    } else if (game_index == 1) {
+    } else if (game_index == 2) {
         draw_menu_icon_rect(x, y, 0, 5, 3, 2, scale, COLOR_DINO_DARK);
         draw_menu_icon_rect(x, y, 2, 4, 7, 5, scale, COLOR_DINO_DARK);
         draw_menu_icon_rect(x, y, 6, 2, 4, 4, scale, COLOR_DINO_DARK);
@@ -323,7 +323,7 @@ static void draw_menu_icon(size_t game_index, int x, int y, int scale) {
         draw_menu_icon_rect(x, y, 9, 4, 2, 1, scale, COLOR_DINO);
         draw_menu_icon_rect(x, y, 4, 7, 4, 1, scale, MENU_ICON_DINO_BELLY);
         draw_menu_icon_rect(x, y, 9, 3, 1, 1, scale, COLOR_BLACK);
-    } else if (game_index == 2) {
+    } else if (game_index == 3) {
         draw_menu_icon_rect(x, y, 1, 5, 6, 4, scale, COLOR_DINO_DARK);
         draw_menu_icon_rect(x, y, 6, 2, 4, 5, scale, COLOR_DINO_DARK);
         draw_menu_icon_rect(x, y, 0, 6, 2, 2, scale, COLOR_DINO_DARK);
@@ -335,7 +335,7 @@ static void draw_menu_icon(size_t game_index, int x, int y, int scale) {
         draw_menu_icon_rect(x, y, 8, 3, 1, 1, scale, COLOR_BLACK);
         draw_menu_icon_rect(x, y, 4, 10, 2, 1, scale, COLOR_ACCENT);
         draw_menu_icon_rect(x, y, 7, 10, 2, 1, scale, COLOR_ACCENT);
-    } else if (game_index == 3) {
+    } else if (game_index == 4) {
         draw_menu_icon_rect(x, y, 3, 0, 6, 12, scale, MENU_ICON_CAR_SHADE);
         draw_menu_icon_rect(x, y, 2, 3, 8, 7, scale, MENU_ICON_CAR_SHADE);
         draw_menu_icon_rect(x, y, 4, 1, 4, 10, scale, COLOR_CAR);
@@ -346,7 +346,7 @@ static void draw_menu_icon(size_t game_index, int x, int y, int scale) {
         draw_menu_icon_rect(x, y, 7, 0, 1, 1, scale, COLOR_BIRD);
         draw_menu_icon_rect(x, y, 4, 10, 1, 1, scale, MENU_ICON_ENGINE);
         draw_menu_icon_rect(x, y, 7, 10, 1, 1, scale, MENU_ICON_ENGINE);
-    } else if (game_index == 4) {
+    } else if (game_index == 5) {
         draw_menu_icon_rect(x, y, 0, 2, 7, 10, scale, MENU_ICON_CARD_EDGE);
         draw_menu_icon_rect(x, y, 1, 3, 5, 8, scale, MENU_ICON_CARD_BACK);
         draw_menu_icon_rect(x, y, 3, 0, 8, 11, scale, MENU_ICON_CARD_EDGE);
@@ -355,7 +355,7 @@ static void draw_menu_icon(size_t game_index, int x, int y, int scale) {
         draw_menu_icon_rect(x, y, 4, 3, 3, 1, scale, COLOR_CAR);
         draw_menu_icon_rect(x, y, 5, 4, 1, 2, scale, COLOR_CAR);
         draw_menu_icon_rect(x, y, 8, 7, 1, 1, scale, COLOR_ACCENT);
-    } else if (game_index == 5) {
+    } else if (game_index == 6) {
         draw_menu_icon_rect(x, y, 0, 7, 3, 3, scale, MENU_ICON_SNAKE_SHADE);
         draw_menu_icon_rect(x, y, 3, 7, 3, 3, scale, MENU_ICON_SNAKE_BODY);
         draw_menu_icon_rect(x, y, 3, 4, 3, 3, scale, MENU_ICON_SNAKE_SHADE);
@@ -364,7 +364,7 @@ static void draw_menu_icon(size_t game_index, int x, int y, int scale) {
         draw_menu_icon_rect(x, y, 6, 2, 3, 3, scale, MENU_ICON_SNAKE_HEAD);
         draw_menu_icon_rect(x, y, 9, 3, 1, 1, scale, COLOR_BLACK);
         draw_menu_icon_rect(x, y, 9, 5, 1, 1, scale, COLOR_BLACK);
-    } else if (game_index == 6) {
+    } else if (game_index == 1) {
         draw_menu_icon_rect(x, y, 0, 8, 2, 2, scale, COLOR_ACCENT);
         draw_menu_icon_rect(x, y, 10, 2, 2, 2, scale, COLOR_ACCENT);
         draw_menu_icon_rect(x, y, 4, 10, 2, 2, scale, MENU_ICON_ENGINE);

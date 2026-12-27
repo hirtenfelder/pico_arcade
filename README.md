@@ -1,8 +1,8 @@
 # Pico 2 Arcade Mini Games
 
 All games are played using the BOOTSEL button on the Raspberry Pi Pico 2
-and shown on a 128x160 ST7735 display: Picolino, Dino Run, Sky Hopper,
-Traffic Jam, Blackjack, Snake, Star Defender, and Lunar Lander. The display is
+and shown on a 128x160 ST7735 display: Picolino, Star Defender, Dino Run,
+Sky Hopper, Traffic Jam, Blackjack, Snake, and Lunar Lander. The display is
 rotated to landscape. Each game is implemented in its own C file.
 
 Only two hardware components are required to play: the
@@ -29,14 +29,31 @@ to retry or hold BOOTSEL to return to the menu.
 
 Help Picolino run through a colorful side-scrolling world. Tap BOOTSEL for a
 short jump or hold it for a higher jump. Avoid crabs, foxes, turtles, and pits;
-collect coins on the more frequent floating platforms. On hills,
-Picolino runs a little slower uphill and faster downhill. The score counts
-coins only: collecting one adds a coin, and stomping a fox or turtle awards
-three. Touching a crab or hitting a fox or turtle from the side ends the run.
-The HUD shows the best coin score. Foxes and turtles walk slowly across the
-screen. Sparse trees and flowers are scattered across the scrolling background.
+collect coins on the more frequent floating platforms.
 
 <img src="screenshots/picolino.png" width="320" alt="Picolino example screen">
+
+On hills, Picolino runs a little slower uphill and faster downhill. The score counts
+coins only: collecting one adds a coin, and stomping a fox or turtle awards
+three. Touching a crab or hitting a fox or turtle from the side ends the run.
+Start with three lives; every 100 collected coins awards an extra life. The HUD
+shows lives, coin score, and round; the best coin score appears on the Game
+Over screen. Rounds use the same procedural patterns: 24 in each of the first
+two rounds, then four more every two rounds up to 40, with spawn gaps gradually
+shortening. Press BOOTSEL after a round or a lost life to continue; a lost life
+restarts the current round. Losing all lives ends the run. Foxes and turtles
+walk slowly across the screen. Sparse trees and flowers are scattered across
+the scrolling background. Scenery colors cycle by round through green, dusk,
+night, desert, rocky, and lava themes.
+
+### Star Defender
+
+The ship fires automatically while you dodge enemy ships and meteors across
+three lanes. Tap to switch lanes. The red ammo bar shows up to 10 shots and
+refills when you change lanes. Collect a shield coin to absorb one collision;
+extra shield coins while shielded award 5 points.
+
+<img src="screenshots/star-defender.png" width="320" alt="Star Defender with shield coin and red ammo bar">
 
 ### Dino Run
 
@@ -72,15 +89,6 @@ Eat the food to grow, while avoiding the walls and your own tail. Each tap
 turns the snake clockwise.
 
 <img src="screenshots/snake.png" width="320" alt="Snake example screen">
-
-### Star Defender
-
-The ship fires automatically while you dodge enemy ships and meteors across
-three lanes. Tap to switch lanes. The red ammo bar shows up to 10 shots and
-refills when you change lanes. Collect a shield coin to absorb one collision;
-extra shield coins while shielded award 5 points.
-
-<img src="screenshots/star-defender.png" width="320" alt="Star Defender with shield coin and red ammo bar">
 
 ### Lunar Lander
 
