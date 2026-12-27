@@ -11,8 +11,10 @@ implemented in its own C file.
   seconds to start the highlighted game.
 - In Dino Run, tap BOOTSEL to jump. In Sky Hopper, tap to flap.
 - In Star Defender, the ship fires automatically; tap to cycle between three
-  lanes and dodge enemy ships and meteors. Collect shield power-ups to survive
-  one collision.
+  lanes and dodge enemy ships and meteors. The red ammo bar in the top HUD
+  tracks 10 shots and refills when you switch lanes. Collect shield power-ups
+  to survive one collision; extra shield coins while shielded give 5 points
+  each.
 - Car Race has two lanes; each tap switches to the other lane. Traffic appears
   in random lanes, sometimes in a row, with different car colors and occasional
   buses, trucks, and potholes to avoid.
@@ -32,7 +34,7 @@ shown at 2x size here.
 | Car Race | Blackjack |
 | <img src="screenshots/car-race.png" width="320" alt="Car Race example screen"> | <img src="screenshots/blackjack.png" width="320" alt="Blackjack example screen"> |
 | Snake | Star Defender |
-| <img src="screenshots/snake.png" width="320" alt="Snake example screen"> | <img src="screenshots/star-defender.png" width="320" alt="Star Defender example screen"> |
+| <img src="screenshots/snake.png" width="320" alt="Snake example screen"> | <img src="screenshots/star-defender.png" width="320" alt="Star Defender with shield coin and red ammo bar"> |
 
 ## Wiring
 

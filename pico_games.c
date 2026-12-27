@@ -31,6 +31,18 @@
 #define MENU_PANEL_EDGE 0x5AEB
 #define MENU_TEXT 0xFFDF
 #define MENU_MUTED 0xB596
+#define MENU_ICON_DINO_BELLY 0xD69A
+#define MENU_ICON_BIRD_BELLY 0xF986
+#define MENU_ICON_CAR_SHADE 0x7800
+#define MENU_ICON_ENGINE 0xFD20
+#define MENU_ICON_CARD_EDGE 0x18E3
+#define MENU_ICON_CARD_BACK 0x2D7F
+#define MENU_ICON_SNAKE_HEAD 0xAFE5
+#define MENU_ICON_SNAKE_BODY 0x07E0
+#define MENU_ICON_SNAKE_SHADE 0x05A0
+#define MENU_ICON_SHIP 0x07FF
+#define MENU_ICON_SHIP_DARK 0x021F
+#define MENU_ICON_SHIP_LIGHT 0xDFFF
 
 enum app_state {
     APP_MENU,
@@ -270,38 +282,74 @@ static void draw_menu_icon_rect(int origin_x, int origin_y, int x, int y,
                  width * scale, height * scale, color);
 }
 
-static void draw_menu_icon(size_t game_index, int x, int y, int scale,
-                           uint16_t color, uint16_t cutout_color) {
+static void draw_menu_icon(size_t game_index, int x, int y, int scale) {
     if (game_index == 0) {
-        draw_menu_icon_rect(x, y, 2, 3, 6, 4, scale, color);
-        draw_menu_icon_rect(x, y, 5, 0, 5, 4, scale, color);
-        draw_menu_icon_rect(x, y, 0, 4, 3, 2, scale, color);
-        draw_menu_icon_rect(x, y, 3, 6, 2, 2, scale, color);
-        draw_menu_icon_rect(x, y, 7, 6, 2, 2, scale, color);
+        draw_menu_icon_rect(x, y, 0, 5, 3, 2, scale, COLOR_DINO_DARK);
+        draw_menu_icon_rect(x, y, 2, 4, 7, 5, scale, COLOR_DINO_DARK);
+        draw_menu_icon_rect(x, y, 6, 2, 4, 4, scale, COLOR_DINO_DARK);
+        draw_menu_icon_rect(x, y, 9, 3, 3, 3, scale, COLOR_DINO_DARK);
+        draw_menu_icon_rect(x, y, 3, 8, 2, 3, scale, COLOR_DINO_DARK);
+        draw_menu_icon_rect(x, y, 7, 8, 2, 3, scale, COLOR_DINO_DARK);
+        draw_menu_icon_rect(x, y, 2, 5, 6, 3, scale, COLOR_DINO);
+        draw_menu_icon_rect(x, y, 7, 3, 2, 3, scale, COLOR_DINO);
+        draw_menu_icon_rect(x, y, 9, 4, 2, 1, scale, COLOR_DINO);
+        draw_menu_icon_rect(x, y, 4, 7, 4, 1, scale, MENU_ICON_DINO_BELLY);
+        draw_menu_icon_rect(x, y, 9, 3, 1, 1, scale, COLOR_BLACK);
     } else if (game_index == 1) {
-        draw_menu_icon_rect(x, y, 1, 2, 7, 5, scale, color);
-        draw_menu_icon_rect(x, y, 4, 0, 3, 2, scale, color);
-        draw_menu_icon_rect(x, y, 7, 4, 3, 2, scale, color);
-        draw_menu_icon_rect(x, y, 3, 3, 3, 2, scale, cutout_color);
+        draw_menu_icon_rect(x, y, 1, 5, 6, 4, scale, COLOR_DINO_DARK);
+        draw_menu_icon_rect(x, y, 6, 2, 4, 5, scale, COLOR_DINO_DARK);
+        draw_menu_icon_rect(x, y, 0, 6, 2, 2, scale, COLOR_DINO_DARK);
+        draw_menu_icon_rect(x, y, 3, 6, 5, 2, scale, COLOR_CAR);
+        draw_menu_icon_rect(x, y, 7, 3, 3, 3, scale, COLOR_CAR);
+        draw_menu_icon_rect(x, y, 2, 7, 3, 2, scale, MENU_ICON_BIRD_BELLY);
+        draw_menu_icon_rect(x, y, 4, 4, 4, 2, scale, COLOR_ACCENT);
+        draw_menu_icon_rect(x, y, 10, 4, 2, 2, scale, COLOR_BIRD);
+        draw_menu_icon_rect(x, y, 8, 3, 1, 1, scale, COLOR_BLACK);
+        draw_menu_icon_rect(x, y, 4, 10, 2, 1, scale, COLOR_ACCENT);
+        draw_menu_icon_rect(x, y, 7, 10, 2, 1, scale, COLOR_ACCENT);
     } else if (game_index == 2) {
-        draw_menu_icon_rect(x, y, 1, 3, 9, 4, scale, color);
-        draw_menu_icon_rect(x, y, 3, 1, 5, 3, scale, color);
-        draw_menu_icon_rect(x, y, 2, 6, 2, 2, scale, cutout_color);
-        draw_menu_icon_rect(x, y, 7, 6, 2, 2, scale, cutout_color);
+        draw_menu_icon_rect(x, y, 3, 0, 6, 12, scale, MENU_ICON_CAR_SHADE);
+        draw_menu_icon_rect(x, y, 2, 3, 8, 7, scale, MENU_ICON_CAR_SHADE);
+        draw_menu_icon_rect(x, y, 4, 1, 4, 10, scale, COLOR_CAR);
+        draw_menu_icon_rect(x, y, 3, 4, 6, 4, scale, COLOR_CAR);
+        draw_menu_icon_rect(x, y, 4, 3, 4, 2, scale, COLOR_CAR_GLASS);
+        draw_menu_icon_rect(x, y, 4, 6, 4, 2, scale, COLOR_CAR_GLASS);
+        draw_menu_icon_rect(x, y, 4, 0, 1, 1, scale, COLOR_BIRD);
+        draw_menu_icon_rect(x, y, 7, 0, 1, 1, scale, COLOR_BIRD);
+        draw_menu_icon_rect(x, y, 4, 10, 1, 1, scale, MENU_ICON_ENGINE);
+        draw_menu_icon_rect(x, y, 7, 10, 1, 1, scale, MENU_ICON_ENGINE);
     } else if (game_index == 3) {
-        draw_menu_icon_rect(x, y, 1, 0, 6, 9, scale, COLOR_TEXT);
-        draw_menu_icon_rect(x, y, 3, 2, 6, 9, scale, color);
-        draw_menu_icon_rect(x, y, 5, 4, 2, 2, scale, cutout_color);
+        draw_menu_icon_rect(x, y, 0, 2, 7, 10, scale, MENU_ICON_CARD_EDGE);
+        draw_menu_icon_rect(x, y, 1, 3, 5, 8, scale, MENU_ICON_CARD_BACK);
+        draw_menu_icon_rect(x, y, 3, 0, 8, 11, scale, MENU_ICON_CARD_EDGE);
+        draw_menu_icon_rect(x, y, 4, 1, 6, 9, scale, COLOR_TEXT);
+        draw_menu_icon_rect(x, y, 5, 2, 1, 2, scale, COLOR_CAR);
+        draw_menu_icon_rect(x, y, 4, 3, 3, 1, scale, COLOR_CAR);
+        draw_menu_icon_rect(x, y, 5, 4, 1, 2, scale, COLOR_CAR);
+        draw_menu_icon_rect(x, y, 8, 7, 1, 1, scale, COLOR_ACCENT);
     } else if (game_index == 4) {
-        draw_menu_icon_rect(x, y, 0, 1, 3, 3, scale, color);
-        draw_menu_icon_rect(x, y, 3, 4, 3, 3, scale, color);
-        draw_menu_icon_rect(x, y, 6, 1, 3, 3, scale, color);
+        draw_menu_icon_rect(x, y, 0, 7, 3, 3, scale, MENU_ICON_SNAKE_SHADE);
+        draw_menu_icon_rect(x, y, 3, 7, 3, 3, scale, MENU_ICON_SNAKE_BODY);
+        draw_menu_icon_rect(x, y, 3, 4, 3, 3, scale, MENU_ICON_SNAKE_SHADE);
+        draw_menu_icon_rect(x, y, 3, 4, 2, 2, scale, MENU_ICON_SNAKE_BODY);
+        draw_menu_icon_rect(x, y, 6, 2, 4, 4, scale, MENU_ICON_SNAKE_SHADE);
+        draw_menu_icon_rect(x, y, 6, 2, 3, 3, scale, MENU_ICON_SNAKE_HEAD);
+        draw_menu_icon_rect(x, y, 9, 3, 1, 1, scale, COLOR_BLACK);
+        draw_menu_icon_rect(x, y, 9, 5, 1, 1, scale, COLOR_BLACK);
     } else {
-        draw_menu_icon_rect(x, y, 4, 0, 3, 5, scale, color);
-        draw_menu_icon_rect(x, y, 1, 5, 9, 3, scale, color);
-        draw_menu_icon_rect(x, y, 3, 8, 5, 2, scale, color);
-        draw_menu_icon_rect(x, y, 5, 3, 1, 3, scale, cutout_color);
-        draw_menu_icon_rect(x, y, 5, 10, 1, 2, scale, color);
+        draw_menu_icon_rect(x, y, 0, 8, 2, 2, scale, COLOR_ACCENT);
+        draw_menu_icon_rect(x, y, 10, 2, 2, 2, scale, COLOR_ACCENT);
+        draw_menu_icon_rect(x, y, 4, 10, 2, 2, scale, MENU_ICON_ENGINE);
+        draw_menu_icon_rect(x, y, 7, 10, 2, 2, scale, MENU_ICON_ENGINE);
+        draw_menu_icon_rect(x, y, 4, 0, 4, 9, scale, MENU_ICON_SHIP_DARK);
+        draw_menu_icon_rect(x, y, 2, 5, 8, 5, scale, MENU_ICON_SHIP_DARK);
+        draw_menu_icon_rect(x, y, 0, 7, 4, 3, scale, MENU_ICON_SHIP_DARK);
+        draw_menu_icon_rect(x, y, 8, 7, 4, 3, scale, MENU_ICON_SHIP_DARK);
+        draw_menu_icon_rect(x, y, 5, 1, 2, 7, scale, MENU_ICON_SHIP);
+        draw_menu_icon_rect(x, y, 4, 4, 4, 4, scale, MENU_ICON_SHIP);
+        draw_menu_icon_rect(x, y, 1, 8, 3, 2, scale, MENU_ICON_SHIP);
+        draw_menu_icon_rect(x, y, 8, 8, 3, 2, scale, MENU_ICON_SHIP);
+        draw_menu_icon_rect(x, y, 5, 3, 2, 3, scale, MENU_ICON_SHIP_LIGHT);
     }
 }
 
@@ -316,7 +364,7 @@ static void draw_menu(void) {
     ui_fill_rect(12, 39, 136, 49, COLOR_ACCENT);
     ui_fill_rect(14, 41, 132, 45, MENU_PANEL);
     ui_fill_rect(22, 50, 1, 28, MENU_PANEL_EDGE);
-    draw_menu_icon(selected_game_index, 27, 52, 2, COLOR_ACCENT, MENU_PANEL);
+    draw_menu_icon(selected_game_index, 27, 52, 2);
     ui_draw_text(58, 59, games[selected_game_index]->name, MENU_TEXT, 1);
 
     const int progress_x = 19;

@@ -14,6 +14,8 @@
 #define BULLET_HEIGHT 7
 #define ENEMY_COUNT 5
 #define BULLET_COUNT 6
+#define AMMO_CAPACITY 10
+#define AMMO_BAR_WIDTH 28
 
 #define COLOR_SPACE 0x0000
 #define COLOR_STAR 0xBFFF
@@ -27,6 +29,8 @@
 #define COLOR_METEOR_DARK 0x8200
 #define COLOR_SHIELD 0x07FF
 #define COLOR_POWERUP 0xFFE0
+#define COLOR_AMMO_FULL 0xF800
+#define COLOR_AMMO_EMPTY 0x7800
 
 typedef enum {
     ENEMY_FIGHTER,
@@ -71,9 +75,11 @@ static float enemy_spawn_timer;
 static float bullet_timer;
 static float powerup_spawn_timer;
 static float star_scroll;
+static float hit_flash_timer;
 static uint32_t current_score;
 static uint32_t best_score;
 static uint32_t random_state = 0xD3F24A91u;
+static uint8_t ammo_remaining;
 static bool shield_active;
 static bool game_over;
 
@@ -82,15 +88,16 @@ static uint32_t next_random(void) {
     return random_state;
 }
 
-static void fire_bullet(void) {
+static bool fire_bullet(void) {
     for (size_t i = 0; i < BULLET_COUNT; ++i) {
         if (!bullets[i].active) {
             bullets[i].x = player_x - BULLET_WIDTH / 2.0f;
             bullets[i].y = PLAYER_Y - BULLET_HEIGHT;
             bullets[i].active = true;
-            return;
+            return true;
         }
     }
+    return false;
 }
 
 static void spawn_enemy(void) {
@@ -131,7 +138,9 @@ static void start(void) {
     bullet_timer = 0;
     powerup_spawn_timer = 7.0f;
     star_scroll = 0;
+    hit_flash_timer = 0;
     current_score = 0;
+    ammo_remaining = AMMO_CAPACITY;
     shield_active = false;
     game_over = false;
 }
@@ -147,9 +156,16 @@ static void update(float delta_seconds, game_input_t input) {
     if (game_over) {
         return;
     }
+    if (hit_flash_timer > 0) {
+        hit_flash_timer -= delta_seconds;
+        if (hit_flash_timer < 0) {
+            hit_flash_timer = 0;
+        }
+    }
     if (input.pressed) {
         player_lane = (uint8_t)((player_lane + 1) % LANE_COUNT);
         target_x = (float)lane_centers[player_lane];
+        ammo_remaining = AMMO_CAPACITY;
     }
 
     const float lane_change_step = 150.0f * delta_seconds;
@@ -181,7 +197,9 @@ static void update(float delta_seconds, game_input_t input) {
 
     bullet_timer -= delta_seconds;
     if (bullet_timer <= 0) {
-        fire_bullet();
+        if (ammo_remaining > 0 && fire_bullet()) {
+            --ammo_remaining;
+        }
         bullet_timer += 0.28f;
     }
 
@@ -238,7 +256,14 @@ static void update(float delta_seconds, game_input_t input) {
         if (player_right > pickup_x - 6 && player_left < pickup_x + 6 &&
             powerup.y + 10 > PLAYER_Y && powerup.y < PLAYER_Y + PLAYER_HEIGHT) {
             powerup.active = false;
-            shield_active = true;
+            if (shield_active) {
+                current_score += 5;
+                if (current_score > best_score) {
+                    best_score = current_score;
+                }
+            } else {
+                shield_active = true;
+            }
         } else if (powerup.y > SCREEN_HEIGHT) {
             powerup.active = false;
         }
@@ -259,6 +284,7 @@ static void update(float delta_seconds, game_input_t input) {
             enemy->y < PLAYER_Y + PLAYER_HEIGHT) {
             if (shield_active) {
                 shield_active = false;
+                hit_flash_timer = 0.8f;
                 enemy->active = false;
             } else {
                 finish_game();
@@ -304,8 +330,8 @@ static void draw_enemy(const enemy_t *enemy) {
 static void draw_bullet(const bullet_t *bullet) {
     const int x = (int)bullet->x;
     const int y = (int)bullet->y;
-    ui_fill_rect(x, y, BULLET_WIDTH, BULLET_HEIGHT, COLOR_SHIP);
-    ui_fill_rect(x + 1, y, 1, BULLET_HEIGHT, COLOR_SHIP_LIGHT);
+    ui_fill_rect(x, y, BULLET_WIDTH, BULLET_HEIGHT, COLOR_AMMO_FULL);
+    ui_fill_rect(x + 1, y, 1, BULLET_HEIGHT, COLOR_AMMO_EMPTY);
 }
 
 static void draw_powerup(void) {
@@ -319,6 +345,11 @@ static void draw_powerup(void) {
 }
 
 static void draw_player(void) {
+    if (hit_flash_timer > 0 &&
+        (int)(hit_flash_timer * 10.0f) % 2 == 0) {
+        return;
+    }
+
     const int center_x = (int)player_x;
     const int x = center_x - PLAYER_WIDTH / 2;
     const int y = PLAYER_Y;
@@ -366,13 +397,19 @@ static void draw(void) {
     draw_player();
 
     ui_fill_rect(0, 0, SCREEN_WIDTH, 18, COLOR_BLACK);
-    ui_draw_text(6, 5, "SCORE", COLOR_ACCENT, 1);
-    ui_draw_number(42, 5, current_score, COLOR_TEXT);
-    ui_draw_text(103, 5, "BEST", COLOR_ACCENT, 1);
-    ui_draw_number(132, 5, best_score, COLOR_TEXT);
+    ui_draw_text(2, 5, "SCORE", COLOR_ACCENT, 1);
+    ui_draw_number(33, 5, current_score, COLOR_TEXT);
+    ui_draw_text(66, 5, "BEST", COLOR_ACCENT, 1);
+    ui_draw_number(91, 5, best_score, COLOR_TEXT);
+    ui_fill_rect(122, 6, AMMO_BAR_WIDTH, 6, COLOR_AMMO_EMPTY);
+    const int ammo_width =
+        AMMO_BAR_WIDTH * ammo_remaining / AMMO_CAPACITY;
+    if (ammo_width > 0) {
+        ui_fill_rect(122, 6, ammo_width, 6, COLOR_AMMO_FULL);
+    }
     if (shield_active) {
-        ui_fill_rect(76, 5, 8, 8, COLOR_SHIELD);
-        ui_fill_rect(78, 7, 4, 4, COLOR_BLACK);
+        ui_fill_rect(153, 5, 7, 8, COLOR_SHIELD);
+        ui_fill_rect(155, 7, 3, 4, COLOR_BLACK);
     }
 }
 
