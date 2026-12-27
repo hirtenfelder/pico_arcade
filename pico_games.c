@@ -25,6 +25,7 @@
 #define PIN_LCD_RESET 12
 #define PIN_LCD_BACKLIGHT 13
 #define FRAME_MS 33
+#define GAME_OVER_ANIMATION_SECONDS 0.8f
 #define MENU_GAME_COUNT 6
 #define MENU_BACKGROUND 0x2104
 #define MENU_PANEL 0x39A7
@@ -47,6 +48,7 @@
 enum app_state {
     APP_MENU,
     APP_RUNNING,
+    APP_GAME_OVER_ANIMATION,
     APP_GAME_OVER
 };
 
@@ -396,19 +398,35 @@ static void dim_region(int x, int y, int width, int height) {
     }
 }
 
+static void draw_game_over_panel(const game_t *game, int y) {
+    ui_fill_rect(21, y + 3, 124, 90, COLOR_BLACK);
+    ui_fill_rect(18, y, 124, 90, MENU_PANEL);
+    ui_fill_rect(18, y, 124, 2, COLOR_ACCENT);
+    ui_draw_text(53, y + 10, "GAME OVER", COLOR_ACCENT, 1);
+    ui_draw_text(38, y + 28, "SCORE", COLOR_MUTED, 1);
+    ui_draw_number(78, y + 28, game->score(), COLOR_TEXT);
+    ui_draw_text(38, y + 41, "BEST", COLOR_MUTED, 1);
+    ui_draw_number(68, y + 41, game->best_score(), COLOR_TEXT);
+    ui_draw_text(44, y + 60, "TAP TO RETRY", COLOR_TEXT, 1);
+    ui_draw_text(41, y + 74, "HOLD FOR MENU", COLOR_MUTED, 1);
+    ui_fill_rect(18, y + 88, 124, 2, COLOR_ACCENT);
+}
+
 static void draw_game_over(const game_t *game) {
     game->draw();
     dim_region(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT);
-    dim_region(18, 31, 124, 90);
-    ui_fill_rect(18, 31, 124, 2, COLOR_ACCENT);
-    ui_draw_text(53, 41, "GAME OVER", COLOR_ACCENT, 1);
-    ui_draw_text(38, 59, "SCORE", COLOR_MUTED, 1);
-    ui_draw_number(78, 59, game->score(), COLOR_TEXT);
-    ui_draw_text(38, 72, "BEST", COLOR_MUTED, 1);
-    ui_draw_number(68, 72, game->best_score(), COLOR_TEXT);
-    ui_draw_text(44, 91, "TAP TO RETRY", COLOR_TEXT, 1);
-    ui_draw_text(41, 105, "HOLD FOR MENU", COLOR_MUTED, 1);
-    ui_fill_rect(18, 119, 124, 2, COLOR_ACCENT);
+    draw_game_over_panel(game, 31);
+}
+
+static void draw_game_over_animation(const game_t *game, float elapsed_seconds) {
+    game->draw();
+    dim_region(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT);
+    const float progress =
+        elapsed_seconds / GAME_OVER_ANIMATION_SECONDS;
+    const float remaining = 1.0f - progress;
+    const float eased_progress = 1.0f - remaining * remaining * remaining;
+    const int panel_y = SCREEN_HEIGHT - (SCREEN_HEIGHT - 31) * eased_progress;
+    draw_game_over_panel(game, panel_y);
 }
 
 static void draw_game_menu_return(void) {
@@ -441,6 +459,8 @@ int main(void) {
 
     bool previous_button_pressed = false;
     bool button_press_was_long = false;
+    bool game_over_wait_for_release = false;
+    float game_over_animation_elapsed = 0;
     absolute_time_t next_frame = get_absolute_time();
     absolute_time_t previous_frame = next_frame;
     absolute_time_t button_pressed_since = next_frame;
@@ -492,13 +512,33 @@ int main(void) {
                 app_state = APP_MENU;
                 draw_menu();
             } else if (game->is_over()) {
-                app_state = APP_GAME_OVER;
-                draw_game_over(game);
+                app_state = APP_GAME_OVER_ANIMATION;
+                game_over_animation_elapsed = 0;
+                game_over_wait_for_release = button_pressed;
+                draw_game_over_animation(game, game_over_animation_elapsed);
             } else {
                 game->draw();
             }
+        } else if (app_state == APP_GAME_OVER_ANIMATION) {
+            if (button_pressed) {
+                game_over_wait_for_release = true;
+            } else if (button_released) {
+                game_over_wait_for_release = false;
+            }
+            game_over_animation_elapsed += delta_seconds;
+            if (game_over_animation_elapsed >= GAME_OVER_ANIMATION_SECONDS) {
+                app_state = APP_GAME_OVER;
+                draw_game_over(game);
+            } else {
+                draw_game_over_animation(game, game_over_animation_elapsed);
+            }
         } else {
-            if (long_press) {
+            if (game_over_wait_for_release) {
+                if (!button_pressed) {
+                    game_over_wait_for_release = false;
+                }
+                draw_game_over(game);
+            } else if (long_press) {
                 app_state = APP_MENU;
                 draw_game_menu_return();
             } else if (tap) {

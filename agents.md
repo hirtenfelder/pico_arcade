@@ -30,6 +30,17 @@
 - The shared framebuffer is 160x128x2 bytes (40 KiB). Game state is module
   local; do not add another full-screen buffer unless necessary.
 
+## Game-over input handling
+
+- Players were accidentally restarting immediately after losing because a
+  short BOOTSEL press retries from the game-over screen.
+- Preserve the 0.8-second transition: dim the frozen game and slide the
+  game-over panel up from the bottom. Ignore BOOTSEL input during this
+  animation and until any held button is released.
+- Only a new input after the transition can act: tap to retry or hold to return
+  to the menu. Keep the transition and release gate in sync if changing the
+  application state handling in `pico_games.c`.
+
 ## Build and flash
 
 ```sh

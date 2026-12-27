@@ -18,8 +18,10 @@ from the latest successful GitHub Actions run. Download the
 ## Games and Controls
 
 In the game menu, tap BOOTSEL to move through the games and hold it for about
-0.6 seconds to start the highlighted game. After a game ends, tap to retry or
-hold BOOTSEL to return to the menu.
+0.6 seconds to start the highlighted game. After losing, the screen dims and
+the Game Over panel slides in from the bottom; BOOTSEL input is ignored during
+the animation and until the button is released. On the Game Over screen, tap
+to retry or hold BOOTSEL to return to the menu.
 
 ### Dino Run
 
