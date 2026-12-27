@@ -16,6 +16,20 @@
 #define BULLET_COUNT 6
 #define AMMO_CAPACITY 10
 #define AMMO_BAR_WIDTH 28
+#define BOSS_SCORE_INTERVAL 100u
+#define BOSS_BASE_HEALTH 8u
+#define BOSS_HEALTH_STEP 2u
+#define BOSS_MAX_HEALTH 12u
+#define BOSS_Y 29
+#define BOSS_WIDTH 34
+#define BOSS_HEIGHT 22
+#define BOSS_PROJECTILE_WIDTH 8
+#define BOSS_PROJECTILE_HEIGHT 10
+#define BOSS_WARNING_SECONDS 0.75f
+#define BOSS_VULNERABLE_SECONDS 1.6f
+#define BOSS_MOVE_SECONDS 0.55f
+#define BOSS_EXPLOSION_SECONDS 0.65f
+#define BOSS_PROJECTILE_SPEED 115.0f
 
 #define COLOR_SPACE 0x0000
 #define COLOR_STAR 0xBFFF
@@ -57,8 +71,44 @@ typedef struct {
     bool active;
 } powerup_t;
 
+typedef enum {
+    BOSS_WARNING,
+    BOSS_ATTACK,
+    BOSS_VULNERABLE,
+    BOSS_MOVING,
+    BOSS_EXPLODING
+} boss_phase_t;
+
+typedef struct {
+    uint16_t body;
+    uint16_t dark;
+    uint16_t accent;
+} boss_palette_t;
+
+typedef struct {
+    float phase_timer;
+    float projectile_y;
+    float x;
+    float move_start_x;
+    float move_elapsed;
+    uint8_t lane;
+    uint8_t target_lane;
+    uint8_t health;
+    uint8_t max_health;
+    boss_palette_t palette;
+    boss_phase_t phase;
+    bool active;
+} boss_t;
+
 static const int lane_centers[LANE_COUNT] = {32, 80, 128};
 static const uint16_t alien_colors[] = {COLOR_ALIEN, COLOR_GATE, COLOR_CAR_GLASS};
+static const boss_palette_t boss_palettes[] = {
+    {COLOR_ALIEN, COLOR_ALIEN_DARK, COLOR_METEOR},
+    {0x07E0, 0x03E0, COLOR_POWERUP},
+    {0x001F, 0x0010, COLOR_SHIP_LIGHT},
+    {0xF800, 0x7800, COLOR_POWERUP},
+    {COLOR_METEOR, COLOR_METEOR_DARK, COLOR_SHIP_LIGHT}
+};
 static const uint8_t star_positions[][2] = {
     {8, 24}, {27, 46}, {53, 31}, {74, 61}, {95, 25}, {116, 50},
     {143, 33}, {18, 83}, {43, 71}, {66, 96}, {102, 79}, {137, 92},
@@ -68,6 +118,7 @@ static const uint8_t star_positions[][2] = {
 static enemy_t enemies[ENEMY_COUNT];
 static bullet_t bullets[BULLET_COUNT];
 static powerup_t powerup;
+static boss_t boss;
 static uint8_t player_lane;
 static float player_x;
 static float target_x;
@@ -78,6 +129,8 @@ static float star_scroll;
 static float hit_flash_timer;
 static uint32_t current_score;
 static uint32_t best_score;
+static uint32_t next_boss_score;
+static uint32_t bosses_defeated;
 static uint32_t random_state = 0xD3F24A91u;
 static uint8_t ammo_remaining;
 static bool shield_active;
@@ -126,10 +179,38 @@ static void spawn_powerup(void) {
     powerup_spawn_timer = 9.0f + (float)(next_random() % 50) / 10.0f;
 }
 
+static bool has_active_enemies(void) {
+    for (size_t i = 0; i < ENEMY_COUNT; ++i) {
+        if (enemies[i].active) {
+            return true;
+        }
+    }
+    return false;
+}
+
+static void start_boss(void) {
+    memset(&boss, 0, sizeof(boss));
+    const uint32_t bonus_health = bosses_defeated < 2 ?
+                                  bosses_defeated * BOSS_HEALTH_STEP :
+                                  BOSS_MAX_HEALTH - BOSS_BASE_HEALTH;
+    boss.max_health = (uint8_t)(BOSS_BASE_HEALTH + bonus_health);
+    boss.health = boss.max_health;
+    boss.lane = (uint8_t)((next_random() >> 16) % LANE_COUNT);
+    boss.target_lane = boss.lane;
+    boss.x = (float)lane_centers[boss.lane];
+    boss.palette =
+        boss_palettes[next_random() % (sizeof(boss_palettes) / sizeof(boss_palettes[0]))];
+    boss.phase = BOSS_WARNING;
+    boss.phase_timer = BOSS_WARNING_SECONDS;
+    boss.active = true;
+    next_boss_score += BOSS_SCORE_INTERVAL;
+}
+
 static void start(void) {
     memset(enemies, 0, sizeof(enemies));
     memset(bullets, 0, sizeof(bullets));
     memset(&powerup, 0, sizeof(powerup));
+    memset(&boss, 0, sizeof(boss));
     random_state ^= time_us_32();
     player_lane = 1;
     player_x = (float)lane_centers[player_lane];
@@ -140,6 +221,8 @@ static void start(void) {
     star_scroll = 0;
     hit_flash_timer = 0;
     current_score = 0;
+    next_boss_score = BOSS_SCORE_INTERVAL;
+    bosses_defeated = 0;
     ammo_remaining = AMMO_CAPACITY;
     shield_active = false;
     game_over = false;
@@ -150,6 +233,116 @@ static void finish_game(void) {
         best_score = current_score;
     }
     game_over = true;
+}
+
+static void finish_boss(void) {
+    boss.phase = BOSS_EXPLODING;
+    boss.phase_timer = BOSS_EXPLOSION_SECONDS;
+    ++bosses_defeated;
+    enemy_spawn_timer = 1.8f;
+    current_score += 10;
+    if (current_score > best_score) {
+        best_score = current_score;
+    }
+}
+
+static void make_boss_vulnerable(void) {
+    boss.phase = BOSS_VULNERABLE;
+    boss.phase_timer = BOSS_VULNERABLE_SECONDS;
+}
+
+static bool bullet_hits_boss(bullet_t *bullet) {
+    if (!boss.active || boss.phase != BOSS_VULNERABLE) {
+        return false;
+    }
+
+    const float boss_center = boss.x;
+    const float boss_left = boss_center - BOSS_WIDTH / 2.0f;
+    const float boss_right = boss_center + BOSS_WIDTH / 2.0f;
+    if (bullet->x + BULLET_WIDTH <= boss_left || bullet->x >= boss_right ||
+        bullet->y >= BOSS_Y + BOSS_HEIGHT ||
+        bullet->y + BULLET_HEIGHT <= BOSS_Y) {
+        return false;
+    }
+
+    bullet->active = false;
+    if (boss.health > 0) {
+        --boss.health;
+    }
+    if (boss.health == 0) {
+        finish_boss();
+    }
+    return true;
+}
+
+static void update_boss(float delta_seconds) {
+    if (!boss.active) {
+        return;
+    }
+
+    if (boss.phase == BOSS_EXPLODING) {
+        boss.phase_timer -= delta_seconds;
+        if (boss.phase_timer <= 0) {
+            boss.active = false;
+        }
+    } else if (boss.phase == BOSS_WARNING) {
+        boss.phase_timer -= delta_seconds;
+        if (boss.phase_timer <= 0) {
+            boss.phase = BOSS_ATTACK;
+            boss.projectile_y = BOSS_Y + BOSS_HEIGHT;
+        }
+    } else if (boss.phase == BOSS_ATTACK) {
+        boss.projectile_y += BOSS_PROJECTILE_SPEED * delta_seconds;
+        const float center_x = (float)lane_centers[boss.lane];
+        const float player_left = player_x - PLAYER_WIDTH / 2.0f;
+        const float player_right = player_x + PLAYER_WIDTH / 2.0f;
+        const bool horizontal_overlap =
+            player_right > center_x - BOSS_PROJECTILE_WIDTH / 2.0f &&
+            player_left < center_x + BOSS_PROJECTILE_WIDTH / 2.0f;
+        const bool vertical_overlap =
+            boss.projectile_y + BOSS_PROJECTILE_HEIGHT > PLAYER_Y &&
+            boss.projectile_y < PLAYER_Y + PLAYER_HEIGHT;
+
+        if (horizontal_overlap && vertical_overlap) {
+            if (shield_active) {
+                shield_active = false;
+                hit_flash_timer = 0.8f;
+                make_boss_vulnerable();
+            } else {
+                finish_game();
+            }
+        } else if (boss.projectile_y > SCREEN_HEIGHT) {
+            make_boss_vulnerable();
+        }
+    } else if (boss.phase == BOSS_MOVING) {
+        boss.move_elapsed += delta_seconds;
+        float progress = boss.move_elapsed / BOSS_MOVE_SECONDS;
+        if (progress >= 1.0f) {
+            progress = 1.0f;
+        }
+        const float eased_progress = progress * progress * (3.0f - 2.0f * progress);
+        const float target_x = (float)lane_centers[boss.target_lane];
+        boss.x = boss.move_start_x + (target_x - boss.move_start_x) * eased_progress;
+
+        if (progress >= 1.0f) {
+            boss.lane = boss.target_lane;
+            boss.phase = BOSS_WARNING;
+            boss.phase_timer = BOSS_WARNING_SECONDS;
+        }
+    } else {
+        boss.phase_timer -= delta_seconds;
+        if (boss.phase_timer <= 0) {
+            uint8_t next_lane =
+                (uint8_t)((next_random() >> 16) % LANE_COUNT);
+            if (next_lane == boss.lane) {
+                next_lane = (uint8_t)((next_lane + 1u) % LANE_COUNT);
+            }
+            boss.target_lane = next_lane;
+            boss.move_start_x = boss.x;
+            boss.move_elapsed = 0;
+            boss.phase = BOSS_MOVING;
+        }
+    }
 }
 
 static void update(float delta_seconds, game_input_t input) {
@@ -186,9 +379,17 @@ static void update(float delta_seconds, game_input_t input) {
         star_scroll -= 86.0f;
     }
 
-    enemy_spawn_timer -= delta_seconds;
-    if (enemy_spawn_timer <= 0) {
-        spawn_enemy();
+    if (!boss.active) {
+        if (current_score >= next_boss_score) {
+            if (!has_active_enemies()) {
+                start_boss();
+            }
+        } else {
+            enemy_spawn_timer -= delta_seconds;
+            if (enemy_spawn_timer <= 0) {
+                spawn_enemy();
+            }
+        }
     }
     powerup_spawn_timer -= delta_seconds;
     if (powerup_spawn_timer <= 0) {
@@ -224,6 +425,9 @@ static void update(float delta_seconds, game_input_t input) {
         bullet->y -= 145.0f * delta_seconds;
         if (bullet->y + BULLET_HEIGHT < 18) {
             bullet->active = false;
+            continue;
+        }
+        if (bullet_hits_boss(bullet)) {
             continue;
         }
         for (size_t j = 0; j < ENEMY_COUNT; ++j) {
@@ -292,6 +496,7 @@ static void update(float delta_seconds, game_input_t input) {
             }
         }
     }
+    update_boss(delta_seconds);
 }
 
 static void draw_stars(void) {
@@ -325,6 +530,104 @@ static void draw_enemy(const enemy_t *enemy) {
     ui_fill_rect(center_x + 2, y + 4, 2, 2, COLOR_BIRD);
     ui_fill_rect(center_x - 1, y + 5, 1, 1, COLOR_BLACK);
     ui_fill_rect(center_x + 3, y + 5, 1, 1, COLOR_BLACK);
+}
+
+static void draw_boss(void) {
+    if (!boss.active) {
+        return;
+    }
+
+    const int center_x = (int)(boss.x + 0.5f);
+    const int y = BOSS_Y;
+    if (boss.phase == BOSS_EXPLODING) {
+        float progress = 1.0f - boss.phase_timer / BOSS_EXPLOSION_SECONDS;
+        if (progress < 0) {
+            progress = 0;
+        } else if (progress > 1) {
+            progress = 1;
+        }
+        const int center_y = y + BOSS_HEIGHT / 2;
+        const int radius = 3 + (int)(progress * 12.0f);
+        const int shard_offset = 4 + (int)(progress * 12.0f);
+        ui_fill_rect(center_x - radius, center_y - 2, radius * 2, 4,
+                     boss.palette.dark);
+        ui_fill_rect(center_x - 2, center_y - radius, 4, radius * 2,
+                     boss.palette.dark);
+        ui_fill_rect(center_x - radius / 2, center_y - radius / 2,
+                     radius, radius, COLOR_METEOR);
+        ui_fill_rect(center_x - radius / 3, center_y - radius / 3,
+                     radius * 2 / 3, radius * 2 / 3, COLOR_POWERUP);
+        ui_fill_rect(center_x - shard_offset, center_y - shard_offset,
+                     3, 3, boss.palette.accent);
+        ui_fill_rect(center_x + shard_offset, center_y - shard_offset,
+                     3, 3, boss.palette.accent);
+        ui_fill_rect(center_x - shard_offset, center_y + shard_offset,
+                     3, 3, boss.palette.accent);
+        ui_fill_rect(center_x + shard_offset, center_y + shard_offset,
+                     3, 3, boss.palette.accent);
+        return;
+    }
+
+    const uint16_t core_color = boss.phase == BOSS_VULNERABLE ?
+                                COLOR_POWERUP :
+                                boss.phase == BOSS_ATTACK ?
+                                boss.palette.accent : COLOR_SHIP;
+
+    ui_fill_rect(center_x - 7, y + 2, 14, 5, boss.palette.dark);
+    ui_fill_rect(center_x - 13, y + 5, 26, 11, boss.palette.dark);
+    ui_fill_rect(center_x - 17, y + 8, 34, 7, boss.palette.dark);
+    ui_fill_rect(center_x - 10, y + 14, 20, 7, boss.palette.dark);
+
+    ui_fill_rect(center_x - 5, y, 10, 5, boss.palette.body);
+    ui_fill_rect(center_x - 10, y + 3, 20, 5, boss.palette.body);
+    ui_fill_rect(center_x - 13, y + 6, 26, 8, boss.palette.body);
+    ui_fill_rect(center_x - 15, y + 9, 30, 3, boss.palette.body);
+    ui_fill_rect(center_x - 8, y + 14, 16, 4, boss.palette.body);
+
+    ui_fill_rect(center_x - 14, y + 1, 3, 5, boss.palette.dark);
+    ui_fill_rect(center_x + 11, y + 1, 3, 5, boss.palette.dark);
+    ui_fill_rect(center_x - 13, y + 2, 1, 2, boss.palette.accent);
+    ui_fill_rect(center_x + 12, y + 2, 1, 2, boss.palette.accent);
+
+    ui_fill_rect(center_x - 10, y + 6, 7, 6, boss.palette.dark);
+    ui_fill_rect(center_x + 3, y + 6, 7, 6, boss.palette.dark);
+    ui_fill_rect(center_x - 8, y + 7, 4, 4, COLOR_SHIP_LIGHT);
+    ui_fill_rect(center_x + 4, y + 7, 4, 4, COLOR_SHIP_LIGHT);
+    ui_fill_rect(center_x - 6, y + 8, 2, 3, COLOR_BLACK);
+    ui_fill_rect(center_x + 4, y + 8, 2, 3, COLOR_BLACK);
+
+    ui_fill_rect(center_x - 4, y + 12, 8, 6, boss.palette.dark);
+    ui_fill_rect(center_x - 2, y + 13, 4, 4, core_color);
+    ui_fill_rect(center_x - 8, y + 18, 4, 2, boss.palette.accent);
+    ui_fill_rect(center_x + 4, y + 18, 4, 2, boss.palette.accent);
+
+    if (boss.phase == BOSS_MOVING) {
+        const int trail_direction = boss.target_lane > boss.lane ? -1 : 1;
+        ui_fill_rect(center_x + trail_direction * 18, y + 9, 4, 2,
+                     boss.palette.accent);
+        ui_fill_rect(center_x + trail_direction * 23, y + 10, 3, 1,
+                     boss.palette.dark);
+    }
+
+    if (boss.phase == BOSS_WARNING) {
+        for (int marker_y = BOSS_Y + BOSS_HEIGHT + 5;
+             marker_y < PLAYER_Y - 4; marker_y += 12) {
+            ui_fill_rect(center_x - 2, marker_y, 4, 5, COLOR_AMMO_FULL);
+        }
+        ui_fill_rect(center_x - 12, PLAYER_Y - 3, 24, 2, COLOR_AMMO_FULL);
+    } else if (boss.phase == BOSS_ATTACK) {
+        const int projectile_y = (int)boss.projectile_y;
+        ui_fill_rect(center_x - 5, projectile_y, 10, 8, COLOR_METEOR_DARK);
+        ui_fill_rect(center_x - 3, projectile_y + 1, 6, 6, COLOR_METEOR);
+        ui_fill_rect(center_x - 1, projectile_y + 2, 2, 4, COLOR_POWERUP);
+    }
+
+    ui_draw_text(2, 21, "BOSS", COLOR_ACCENT, 1);
+    ui_fill_rect(31, 22, 80, 5, COLOR_ALIEN_DARK);
+    const int health_width = 80 * boss.health / boss.max_health;
+    if (health_width > 0) {
+        ui_fill_rect(31, 22, health_width, 5, COLOR_AMMO_FULL);
+    }
 }
 
 static void draw_bullet(const bullet_t *bullet) {
@@ -389,6 +692,7 @@ static void draw(void) {
             draw_enemy(&enemies[i]);
         }
     }
+    draw_boss();
     for (size_t i = 0; i < BULLET_COUNT; ++i) {
         if (bullets[i].active) {
             draw_bullet(&bullets[i]);

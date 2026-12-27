@@ -51,7 +51,9 @@ night, desert, rocky, and lava themes.
 The ship fires automatically while you dodge enemy ships and meteors across
 three lanes. Tap to switch lanes. The red ammo bar shows up to 10 shots and
 refills when you change lanes. Collect a shield coin to absorb one collision;
-extra shield coins while shielded award 5 points.
+extra shield coins while shielded award 5 points. Every 100 points, a boss
+appears after the remaining enemies are cleared. Dodge its lane-targeted
+attack, then shoot while it is vulnerable. Later bosses have more health.
 
 <img src="screenshots/star-defender.png" width="320" alt="Star Defender with shield coin and red ammo bar">
 
