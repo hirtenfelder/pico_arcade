@@ -37,12 +37,12 @@ pico_sdk_init()
 
 add_executable(pico_games
         pico_games.c
-        dino.c
-        skyhopper.c
-        trafficjam.c
-        blackjack.c
-        snake.c
-        star_defender.c
+        games/dino.c
+        games/skyhopper.c
+        games/trafficjam.c
+        games/blackjack.c
+        games/snake.c
+        games/star_defender.c
 )
 
 pico_set_program_name(pico_games "pico_games")

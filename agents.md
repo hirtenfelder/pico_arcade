@@ -19,8 +19,8 @@
 
 ## Adding or changing a game
 
-- Each game is a separate C module implementing the `game_t` interface in
-  `game.h`.
+- Each game is a separate C module under `games/`, implementing the `game_t`
+  interface declared in the root `game.h`.
 - When adding a game, update its `game.h` declaration, `CMakeLists.txt`, the
   game array and `MENU_GAME_COUNT` in `pico_games.c`, the menu icon, and the
   game list/controls in `README.md`. Keep the page counter and menu progress
