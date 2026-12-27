@@ -81,7 +81,7 @@ static void lcd_command_data(uint8_t command, const uint8_t *data, size_t length
 
 static void lcd_set_window(void) {
     const uint8_t columns[] = {0, 1, 0, SCREEN_WIDTH};
-    const uint8_t rows[] = {0, 0, 0, SCREEN_HEIGHT - 1};
+    const uint8_t rows[] = {0, 2, 0, SCREEN_HEIGHT + 1};
     lcd_command_data(0x2A, columns, sizeof(columns));
     lcd_command_data(0x2B, rows, sizeof(rows));
     lcd_write_command(0x2C);

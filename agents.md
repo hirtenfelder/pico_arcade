@@ -1,0 +1,42 @@
+# Project Notes for Agents
+
+## Hardware and display
+
+- Target: Raspberry Pi Pico 2 W (RP2350) with the Waveshare Pico-LCD-1.8 using
+  an ST7735S controller.
+- The game uses a landscape framebuffer of 160x128 RGB565 pixels.
+- Wiring: SPI1 SCK GP10, MOSI GP11, LCD CS GP9, DC GP8, reset GP12, backlight
+  GP13.
+- BOOTSEL is read through the RP2350 QSPI chip-select line. Keep the existing
+  flash-safe reader in `pico_games.c`; do not use the QSPI pins for other
+  hardware.
+- **Preserve the empirically tested LCD window in `lcd_set_window()`:**
+  columns 1..160 and rows 2..129, with 128 rows transmitted in 320-byte
+  scanlines. This specific row offset fixed a persistent one- or two-line
+  artifact at the bottom of the fitted display. Do not normalize it to a
+  generic ST7735 offset or change the scanline transfer without testing on the
+  hardware.
+
+## Adding or changing a game
+
+- Each game is a separate C module implementing the `game_t` interface in
+  `game.h`.
+- When adding a game, update its `game.h` declaration, `CMakeLists.txt`, the
+  game array and `MENU_GAME_COUNT` in `pico_games.c`, the menu icon, and the
+  game list/controls in `README.md`. Keep the page counter and menu progress
+  indicators sized for the new game count.
+- BOOTSEL taps cycle games in the menu and start a game with a hold of about
+  0.6 seconds. In-game actions use the `game_input_t` events.
+- The shared framebuffer is 160x128x2 bytes (40 KiB). Game state is module
+  local; do not add another full-screen buffer unless necessary.
+
+## Build and flash
+
+```sh
+cmake -S . -B build
+cmake --build build
+```
+
+The flashable image is `build/pico_games.uf2`. Hardware-only display issues
+must be checked on the actual Pico and LCD; a successful build cannot verify
+the panel output.
