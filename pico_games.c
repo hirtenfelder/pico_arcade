@@ -25,7 +25,7 @@
 #define PIN_LCD_RESET 12
 #define PIN_LCD_BACKLIGHT 13
 #define FRAME_MS 33
-#define MENU_GAME_COUNT 5
+#define MENU_GAME_COUNT 6
 #define MENU_BACKGROUND 0x2104
 #define MENU_PANEL 0x39A7
 #define MENU_PANEL_EDGE 0x5AEB
@@ -46,7 +46,8 @@ static const game_t *const games[MENU_GAME_COUNT] = {
     &skyhopper_game,
     &carrace_game,
     &blackjack_game,
-    &snake_game
+    &snake_game,
+    &stardefender_game
 };
 
 static inline void lcd_select(void) {
@@ -291,10 +292,16 @@ static void draw_menu_icon(size_t game_index, int x, int y, int scale,
         draw_menu_icon_rect(x, y, 1, 0, 6, 9, scale, COLOR_TEXT);
         draw_menu_icon_rect(x, y, 3, 2, 6, 9, scale, color);
         draw_menu_icon_rect(x, y, 5, 4, 2, 2, scale, cutout_color);
-    } else {
+    } else if (game_index == 4) {
         draw_menu_icon_rect(x, y, 0, 1, 3, 3, scale, color);
         draw_menu_icon_rect(x, y, 3, 4, 3, 3, scale, color);
         draw_menu_icon_rect(x, y, 6, 1, 3, 3, scale, color);
+    } else {
+        draw_menu_icon_rect(x, y, 4, 0, 3, 5, scale, color);
+        draw_menu_icon_rect(x, y, 1, 5, 9, 3, scale, color);
+        draw_menu_icon_rect(x, y, 3, 8, 5, 2, scale, color);
+        draw_menu_icon_rect(x, y, 5, 3, 1, 3, scale, cutout_color);
+        draw_menu_icon_rect(x, y, 5, 10, 1, 2, scale, color);
     }
 }
 
@@ -303,7 +310,7 @@ static void draw_menu(void) {
     ui_fill_rect(0, 0, SCREEN_WIDTH, 3, COLOR_ACCENT);
     ui_draw_text(14, 5, "PICO ARCADE", MENU_TEXT, 2);
     ui_draw_text(10, 26, "SELECT GAME", MENU_MUTED, 1);
-    const char page[] = {(char)('1' + selected_game_index), '/', '5', '\0'};
+    const char page[] = {(char)('1' + selected_game_index), '/', '6', '\0'};
     ui_draw_text(130, 26, page, COLOR_ACCENT, 1);
 
     ui_fill_rect(12, 39, 136, 49, COLOR_ACCENT);
@@ -312,7 +319,7 @@ static void draw_menu(void) {
     draw_menu_icon(selected_game_index, 27, 52, 2, COLOR_ACCENT, MENU_PANEL);
     ui_draw_text(58, 59, games[selected_game_index]->name, MENU_TEXT, 1);
 
-    const int progress_x = 32;
+    const int progress_x = 19;
     for (size_t i = 0; i < MENU_GAME_COUNT; ++i) {
         const uint16_t color = i == selected_game_index ? COLOR_ACCENT : MENU_PANEL_EDGE;
         ui_fill_rect(progress_x + (int)i * 21, 95, 17, 3, color);

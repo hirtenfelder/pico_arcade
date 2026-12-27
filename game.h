@@ -46,6 +46,7 @@ extern const game_t skyhopper_game;
 extern const game_t carrace_game;
 extern const game_t blackjack_game;
 extern const game_t snake_game;
+extern const game_t stardefender_game;
 
 void ui_clear_screen(uint16_t color);
 void ui_fill_rect(int x, int y, int width, int height, uint16_t color);

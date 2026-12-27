@@ -42,6 +42,7 @@ add_executable(pico_games
         carrace.c
         blackjack.c
         snake.c
+        star_defender.c
 )
 
 pico_set_program_name(pico_games "pico_games")

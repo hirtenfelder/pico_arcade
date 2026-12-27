@@ -2,14 +2,17 @@
 
 All games are played using the BOOTSEL button on the Raspberry Pi Pico 2 W
 and shown on a 128x160 ST7735 display: Dino Run, Sky Hopper, Car Race, Blackjack,
-and Snake. The display is rotated to landscape. Each game is implemented in its
-own C file.
+Snake, and Star Defender. The display is rotated to landscape. Each game is
+implemented in its own C file.
 
 ## Controls
 
 - In the game menu, tap BOOTSEL to switch games and hold it for about 0.6
   seconds to start the highlighted game.
 - In Dino Run, tap BOOTSEL to jump. In Sky Hopper, tap to flap.
+- In Star Defender, the ship fires automatically; tap to cycle between three
+  lanes and dodge enemy ships and meteors. Collect shield power-ups to survive
+  one collision.
 - Car Race has two lanes; each tap switches to the other lane. Traffic appears
   in random lanes, sometimes in a row, with different car colors and occasional
   buses, trucks, and potholes to avoid.
@@ -28,8 +31,8 @@ shown at 2x size here.
 | <img src="screenshots/dino-run.png" width="320" alt="Dino Run example screen"> | <img src="screenshots/sky-hopper.png" width="320" alt="Sky Hopper example screen"> |
 | Car Race | Blackjack |
 | <img src="screenshots/car-race.png" width="320" alt="Car Race example screen"> | <img src="screenshots/blackjack.png" width="320" alt="Blackjack example screen"> |
-| Snake | |
-| <img src="screenshots/snake.png" width="320" alt="Snake example screen"> | |
+| Snake | Star Defender |
+| <img src="screenshots/snake.png" width="320" alt="Snake example screen"> | <img src="screenshots/star-defender.png" width="320" alt="Star Defender example screen"> |
 
 ## Wiring
 
