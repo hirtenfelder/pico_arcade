@@ -12,7 +12,7 @@ own C file.
 - In Dino Run, tap BOOTSEL to jump. In Sky Hopper, tap to flap.
 - Car Race has two lanes; each tap switches to the other lane. Traffic appears
   in random lanes, sometimes in a row, with different car colors and occasional
-  buses and trucks.
+  buses, trucks, and potholes to avoid.
 - In Blackjack, tap to draw a card and hold to stand; tap after a hand to deal
   the next one or hold to return to the menu.
 - In Snake, each tap turns clockwise.
