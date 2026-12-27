@@ -15,7 +15,7 @@
 #include "pico/stdlib.h"
 
 #if !PICO_RP2350
-#error "The BOOTSEL button reader in this game is for the Pico 2 W (RP2350)."
+#error "The BOOTSEL button reader in this game requires an RP2350 board."
 #endif
 
 #define PIN_SPI_SCK 10

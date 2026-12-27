@@ -2,7 +2,7 @@
 
 ## Hardware and display
 
-- Target: Raspberry Pi Pico 2 W (RP2350) with the Waveshare Pico-LCD-1.8 using
+- Target: Raspberry Pi Pico 2 (RP2350) with the Waveshare Pico-LCD-1.8 using
   an ST7735S controller.
 - The game uses a landscape framebuffer of 160x128 RGB565 pixels.
 - Wiring: SPI1 SCK GP10, MOSI GP11, LCD CS GP9, DC GP8, reset GP12, backlight

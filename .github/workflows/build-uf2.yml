@@ -1,4 +1,4 @@
-name: Build Pico 2 W UF2
+name: Build Pico 2 UF2
 
 on:
   push:
@@ -37,7 +37,7 @@ jobs:
       - name: Configure
         env:
           PICO_SDK_PATH: ${{ github.workspace }}/pico-sdk
-        run: cmake -S . -B build -G Ninja -DPICO_BOARD=pico2_w
+        run: cmake -S . -B build -G Ninja -DPICO_BOARD=pico2
 
       - name: Build UF2
         run: cmake --build build --parallel
@@ -45,6 +45,6 @@ jobs:
       - name: Upload UF2
         uses: actions/upload-artifact@v4
         with:
-          name: pico-games-pico2-w-uf2
+          name: pico-games-pico2-uf2
           path: build/pico_games.uf2
           if-no-files-found: error

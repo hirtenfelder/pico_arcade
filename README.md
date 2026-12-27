@@ -3,9 +3,17 @@
 All games are played using the BOOTSEL button on the Raspberry Pi Pico 2
 and shown on a 128x160 ST7735 display: Dino Run, Sky Hopper, Traffic Jam, Blackjack, Snake, and Star Defender. The display is rotated to landscape. Each game is implemented in its own C file.
 
+Only two hardware components are required to play: the
+[Raspberry Pi Pico 2](https://www.raspberrypi.com/products/raspberry-pi-pico-2/)
+and the [Waveshare Pico-LCD-1.8](https://www.waveshare.com/pico-lcd-1.8.htm)
+(ST7735S, 160x128 pixels). USB can power the setup; a suitable battery or LiPo
+with compatible charging and protection circuitry is optional for portable
+use. The two required components typically cost under US$15 total, depending
+on the seller and region, before shipping and taxes.
+
 [Download the UF2](https://github.com/hirtenfelder/pico_arcade/actions/workflows/build-uf2.yml)
 from the latest successful GitHub Actions run. Download the
-`pico-games-pico2-w-uf2` artifact.
+`pico-games-pico2-uf2` artifact.
 
 ## Games and Controls
 
@@ -63,7 +71,7 @@ The Waveshare Pico-LCD-1.8 is designed to plug directly onto the Pico headers.
 Align the USB ends of the boards before powering it. If you are wiring the
 signals separately, use this pinout:
 
-| Display pin | Pico 2 W |
+| Display pin | Pico 2 |
 | --- | --- |
 | VCC | VSYS |
 | GND | GND |
@@ -75,7 +83,7 @@ signals separately, use this pinout:
 | BL / LED | GP13 |
 
 The pin mapping is defined near the top of `pico_games.c`. BOOTSEL is read from
-the Pico 2 W's flash chip-select line; do not connect anything else to the
+the Pico 2's flash chip-select line; do not connect anything else to the
 board's BOOTSEL button or QSPI pins.
 
 ## Build and flash
@@ -87,7 +95,7 @@ cmake -S . -B build
 cmake --build build
 ```
 
-Copy `build/pico_games.uf2` to the Pico 2 W while it is in BOOTSEL mode.
+Copy `build/pico_games.uf2` to the Pico 2 while it is in BOOTSEL mode.
 
 GitHub Actions builds this UF2 on pushes, pull requests, and manual workflow
 runs.
