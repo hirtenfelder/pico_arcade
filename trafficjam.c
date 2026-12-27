@@ -48,7 +48,7 @@ static uint32_t next_random(void) {
     return random_state;
 }
 
-static void carrace_start(void) {
+static void trafficjam_start(void) {
     memset(traffic, 0, sizeof(traffic));
     random_state ^= time_us_32();
     player_lane = 0;
@@ -309,9 +309,9 @@ static uint32_t high_score(void) {
     return best_score;
 }
 
-const game_t carrace_game = {
-    .name = "CAR RACE",
-    .start = carrace_start,
+const game_t trafficjam_game = {
+    .name = "TRAFFIC JAM",
+    .start = trafficjam_start,
     .update = update,
     .draw = draw,
     .is_over = is_over,

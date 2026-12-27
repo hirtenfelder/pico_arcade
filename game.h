@@ -43,7 +43,7 @@ typedef struct {
 
 extern const game_t dino_game;
 extern const game_t skyhopper_game;
-extern const game_t carrace_game;
+extern const game_t trafficjam_game;
 extern const game_t blackjack_game;
 extern const game_t snake_game;
 extern const game_t stardefender_game;

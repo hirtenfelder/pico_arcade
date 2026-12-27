@@ -39,7 +39,7 @@ add_executable(pico_games
         pico_games.c
         dino.c
         skyhopper.c
-        carrace.c
+        trafficjam.c
         blackjack.c
         snake.c
         star_defender.c

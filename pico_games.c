@@ -56,7 +56,7 @@ static size_t selected_game_index;
 static const game_t *const games[MENU_GAME_COUNT] = {
     &dino_game,
     &skyhopper_game,
-    &carrace_game,
+    &trafficjam_game,
     &blackjack_game,
     &snake_game,
     &stardefender_game
