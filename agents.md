@@ -23,8 +23,8 @@
   interface declared in the root `game.h`.
 - When adding a game, update its `game.h` declaration, `CMakeLists.txt`, the
   game array and `MENU_GAME_COUNT` in `pico_games.c`, the menu icon, and the
-  game list/controls in `README.md`. Keep the page counter and menu progress
-  indicators sized for the new game count.
+  game list/controls/example image in `README.md`. Keep the page counter and
+  menu progress indicators sized for the new game count.
 - BOOTSEL taps cycle games in the menu and start a game with a hold of about
   0.6 seconds. In-game actions use the `game_input_t` events.
 - The shared framebuffer is 160x128x2 bytes (40 KiB). Game state is module

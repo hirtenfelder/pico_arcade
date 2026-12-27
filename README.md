@@ -1,7 +1,9 @@
 # Pico 2 Arcade Mini Games
 
 All games are played using the BOOTSEL button on the Raspberry Pi Pico 2
-and shown on a 128x160 ST7735 display: Dino Run, Sky Hopper, Traffic Jam, Blackjack, Snake, and Star Defender. The display is rotated to landscape. Each game is implemented in its own C file.
+and shown on a 128x160 ST7735 display: Dino Run, Sky Hopper, Traffic Jam,
+Blackjack, Snake, Star Defender, and Lunar Lander. The display is rotated to
+landscape. Each game is implemented in its own C file.
 
 Only two hardware components are required to play: the
 [Raspberry Pi Pico 2](https://www.raspberrypi.com/products/raspberry-pi-pico-2/)
@@ -66,6 +68,15 @@ refills when you change lanes. Collect a shield coin to absorb one collision;
 extra shield coins while shielded award 5 points.
 
 <img src="screenshots/star-defender.png" width="320" alt="Star Defender with shield coin and red ammo bar">
+
+### Lunar Lander
+
+Tap BOOTSEL to fire a short thruster burst and slow the lander's descent.
+Use the BRAKE warning to help time your thrusts. Conserve fuel, account for
+the sideways drift, and land gently on the wider pad. Each safe landing starts
+a harder descent.
+
+<img src="screenshots/lunar-lander.png" width="320" alt="Lunar Lander example screen">
 
 ## Wiring
 
