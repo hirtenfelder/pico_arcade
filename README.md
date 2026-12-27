@@ -1,40 +1,61 @@
-# Pico 2 W Mini Games
+# Pico 2 Arcade Mini Games
 
-All games are played using the BOOTSEL button on the Raspberry Pi Pico 2 W
-and shown on a 128x160 ST7735 display: Dino Run, Sky Hopper, Traffic Jam, Blackjack,
-Snake, and Star Defender. The display is rotated to landscape. Each game is
-implemented in its own C file.
+All games are played using the BOOTSEL button on the Raspberry Pi Pico 2
+and shown on a 128x160 ST7735 display: Dino Run, Sky Hopper, Traffic Jam, Blackjack, Snake, and Star Defender. The display is rotated to landscape. Each game is implemented in its own C file.
 
-## Controls
+[Download the UF2](https://github.com/hirtenfelder/pico_arcade/actions/workflows/build-uf2.yml)
+from the latest successful GitHub Actions run. Download the
+`pico-games-pico2-w-uf2` artifact.
 
-- In the game menu, tap BOOTSEL to switch games and hold it for about 0.6
-  seconds to start the highlighted game.
-- In Dino Run, tap BOOTSEL to jump. In Sky Hopper, tap to flap.
-- In Star Defender, the ship fires automatically; tap to cycle between three
-  lanes and dodge enemy ships and meteors. The red ammo bar in the top HUD
-  tracks 10 shots and refills when you switch lanes. Collect shield power-ups
-  to survive one collision; extra shield coins while shielded give 5 points
-  each.
-- Traffic Jam has two lanes; each tap switches to the other lane. Traffic appears
-  in random lanes, sometimes in a row, with different car colors and occasional
-  buses, trucks, and potholes to avoid.
-- In Blackjack, tap to draw a card and hold to stand; tap after a hand to deal
-  the next one or hold to return to the menu.
-- In Snake, each tap turns clockwise.
-- After game over, tap to retry or hold to return to the game menu.
+## Games and Controls
 
-## Example Screens
+In the game menu, tap BOOTSEL to move through the games and hold it for about
+0.6 seconds to start the highlighted game. After a game ends, tap to retry or
+hold BOOTSEL to return to the menu.
 
-Each preview is 160x128 pixels, matching the display resolution. They are
-shown at 2x size here.
+### Dino Run
 
-| Dino Run | Sky Hopper |
-| --- | --- |
-| <img src="screenshots/dino-run.png" width="320" alt="Dino Run example screen"> | <img src="screenshots/sky-hopper.png" width="320" alt="Sky Hopper example screen"> |
-| Traffic Jam | Blackjack |
-| <img src="screenshots/traffic-jam.png" width="320" alt="Traffic Jam example screen"> | <img src="screenshots/blackjack.png" width="320" alt="Blackjack example screen"> |
-| Snake | Star Defender |
-| <img src="screenshots/snake.png" width="320" alt="Snake example screen"> | <img src="screenshots/star-defender.png" width="320" alt="Star Defender with shield coin and red ammo bar"> |
+Jump over obstacles and keep running as the pace increases. Tap BOOTSEL to jump.
+
+<img src="screenshots/dino-run.png" width="320" alt="Dino Run example screen">
+
+### Sky Hopper
+
+Guide the red bird through the gaps in the gates without hitting a gate, the
+ground, or the ceiling. Tap BOOTSEL to flap.
+
+<img src="screenshots/sky-hopper.png" width="320" alt="Sky Hopper example screen">
+
+### Traffic Jam
+
+Dodge cars, buses, trucks, and potholes across two lanes. Traffic gets faster
+over time; tap BOOTSEL to switch lanes.
+
+<img src="screenshots/traffic-jam.png" width="320" alt="Traffic Jam example screen">
+
+### Blackjack
+
+Draw cards and try to beat the dealer without going over 21. Tap BOOTSEL to
+draw and hold to stand. After a hand, tap to deal again or hold to return to
+the menu.
+
+<img src="screenshots/blackjack.png" width="320" alt="Blackjack example screen">
+
+### Snake
+
+Eat the food to grow, while avoiding the walls and your own tail. Each tap
+turns the snake clockwise.
+
+<img src="screenshots/snake.png" width="320" alt="Snake example screen">
+
+### Star Defender
+
+The ship fires automatically while you dodge enemy ships and meteors across
+three lanes. Tap to switch lanes. The red ammo bar shows up to 10 shots and
+refills when you change lanes. Collect a shield coin to absorb one collision;
+extra shield coins while shielded award 5 points.
+
+<img src="screenshots/star-defender.png" width="320" alt="Star Defender with shield coin and red ammo bar">
 
 ## Wiring
 
@@ -67,3 +88,6 @@ cmake --build build
 ```
 
 Copy `build/pico_games.uf2` to the Pico 2 W while it is in BOOTSEL mode.
+
+GitHub Actions builds this UF2 on pushes, pull requests, and manual workflow
+runs.
