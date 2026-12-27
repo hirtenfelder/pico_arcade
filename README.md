@@ -91,3 +91,11 @@ Copy `build/pico_games.uf2` to the Pico 2 W while it is in BOOTSEL mode.
 
 GitHub Actions builds this UF2 on pushes, pull requests, and manual workflow
 runs.
+
+## License
+
+Unless otherwise noted, original project files are licensed under the GNU
+General Public License v3.0 or any later version
+(SPDX-License-Identifier: GPL-3.0-or-later); see [LICENSE](LICENSE).
+The bundled `pico_sdk_import.cmake` is an upstream Raspberry Pi file and keeps
+its included BSD-3-Clause license notice.
