@@ -2,6 +2,7 @@
 #include <string.h>
 
 #include "game.h"
+#include "hardware/timer.h"
 
 #define ROAD_LEFT 18
 #define ROAD_WIDTH 124
@@ -31,7 +32,6 @@ static const int lane_centers[LANE_COUNT] = {49, 111};
 static const uint16_t car_colors[] = {0xF800, 0x001F, 0x07E0, 0xF81F, 0xFD20};
 static traffic_vehicle_t traffic[4];
 static uint8_t player_lane;
-static uint8_t previous_spawn_lane;
 static float player_x;
 static float target_x;
 static float road_speed;
@@ -49,8 +49,8 @@ static uint32_t next_random(void) {
 
 static void carrace_start(void) {
     memset(traffic, 0, sizeof(traffic));
+    random_state ^= time_us_32();
     player_lane = 0;
-    previous_spawn_lane = 1;
     player_x = (float)lane_centers[player_lane];
     target_x = player_x;
     road_speed = 1.7f;
@@ -63,10 +63,7 @@ static void carrace_start(void) {
 static void spawn_traffic_vehicle(void) {
     for (size_t i = 0; i < sizeof(traffic) / sizeof(traffic[0]); ++i) {
         if (!traffic[i].active) {
-            uint8_t lane = (uint8_t)(next_random() % LANE_COUNT);
-            if (lane == previous_spawn_lane) {
-                lane = (uint8_t)(1 - lane);
-            }
+            const uint8_t lane = (uint8_t)((next_random() >> 16) % LANE_COUNT);
             const uint32_t type_roll = next_random() % 10;
             if (type_roll < 6) {
                 traffic[i].type = VEHICLE_CAR;
@@ -86,7 +83,6 @@ static void spawn_traffic_vehicle(void) {
             traffic[i].lane = lane;
             traffic[i].active = true;
             traffic[i].scored = false;
-            previous_spawn_lane = lane;
             spawn_distance = (float)(92 + next_random() % 38);
             return;
         }
@@ -215,7 +211,7 @@ static void draw(void) {
     ui_fill_rect(ROAD_RIGHT, 0, 3, SCREEN_HEIGHT, COLOR_TEXT);
 
     const int dash_offset = (int)road_scroll % 28;
-    for (int y = 20 - dash_offset; y < SCREEN_HEIGHT; y += 28) {
+    for (int y = 20 + dash_offset - 28; y < SCREEN_HEIGHT; y += 28) {
         ui_fill_rect(79, y, 2, 14, COLOR_ACCENT);
     }
 

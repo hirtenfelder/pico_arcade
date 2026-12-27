@@ -10,8 +10,9 @@ own C file.
 - In the game menu, tap BOOTSEL to switch games and hold it for about 0.6
   seconds to start the highlighted game.
 - In Dino Run, tap BOOTSEL to jump. In Sky Hopper, tap to flap.
-- Car Race has two lanes; each tap switches to the other lane. Traffic cars have
-  different colors, with occasional buses and trucks.
+- Car Race has two lanes; each tap switches to the other lane. Traffic appears
+  in random lanes, sometimes in a row, with different car colors and occasional
+  buses and trucks.
 - In Blackjack, tap to draw a card and hold to stand; tap after a hand to deal
   the next one or hold to return to the menu.
 - In Snake, each tap turns clockwise.
