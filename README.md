@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="screenshots/pico-arcade-banner.svg" width="100%" alt="Pico Arcade banner with Picolino in a pixel-art world">
+</p>
+
 # Pico 2 Arcade Mini Games
 
 All games are played using the BOOTSEL button on the Raspberry Pi Pico 2
