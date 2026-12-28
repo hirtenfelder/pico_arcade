@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="screenshots/pico-arcade-banner.svg" width="100%" alt="Pico Arcade banner with Picolino in a pixel-art world">
+  <img src="screenshots/pico-arcade-banner.png" width="100%" alt="Pico Arcade banner with Picolino in a pixel-art world">
 </p>
 
 # Pico 2 Arcade Mini Games
