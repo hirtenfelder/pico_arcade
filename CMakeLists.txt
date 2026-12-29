@@ -45,6 +45,7 @@ add_executable(pico_games
         games/star_defender.c
         games/lunar_lander.c
         games/picolino.c
+        games/picolino_themes.c
 )
 
 pico_set_program_name(pico_games "pico_games")

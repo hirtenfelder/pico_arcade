@@ -24,7 +24,8 @@
 #define PIN_LCD_DC 8
 #define PIN_LCD_RESET 12
 #define PIN_LCD_BACKLIGHT 13
-#define FRAME_MS 33
+#define FRAME_MS 20
+#define SIMULATION_STEP_SECONDS 0.020f
 #define GAME_OVER_ANIMATION_SECONDS 0.8f
 #define MENU_GAME_COUNT 8
 #define MENU_BACKGROUND 0x2104
@@ -114,7 +115,7 @@ static void lcd_set_window(void) {
 }
 
 static void display_init(void) {
-    spi_init(spi1, 10000000);
+    spi_init(spi1, 20000000);
     gpio_set_function(PIN_SPI_SCK, GPIO_FUNC_SPI);
     gpio_set_function(PIN_SPI_MOSI, GPIO_FUNC_SPI);
 
@@ -546,7 +547,24 @@ int main(void) {
             }
             draw_menu();
         } else if (app_state == APP_RUNNING) {
-            game->update(delta_seconds, input);
+            int update_steps = (int)(delta_seconds /
+                                     SIMULATION_STEP_SECONDS + 0.5f);
+            if (update_steps < 1) {
+                update_steps = 1;
+            } else if (update_steps > 4) {
+                update_steps = 4;
+            }
+
+            for (int step = 0; step < update_steps; ++step) {
+                const game_input_t step_input = step == 0 ? input :
+                    (game_input_t){
+                        .pressed = false,
+                        .down = input.down,
+                        .tap = false,
+                        .long_press = false
+                    };
+                game->update(SIMULATION_STEP_SECONDS, step_input);
+            }
             if (game->take_menu_request != NULL && game->take_menu_request()) {
                 app_state = APP_MENU;
                 draw_menu();

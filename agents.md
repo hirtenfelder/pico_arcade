@@ -52,3 +52,11 @@ cmake --build build
 The flashable image is `build/pico_games.uf2`. Hardware-only display issues
 must be checked on the actual Pico and LCD; a successful build cannot verify
 the panel output.
+
+## Picolino movement and difficulty
+
+- Keep Picolino's world speed capped at 50 pixels per second. Do not increase
+  the scrolling speed in later rounds, because the 160x128 pixel display makes
+  faster movement visibly wobble.
+- Increase later-round difficulty through denser patterns, shorter spawn gaps,
+  and a higher frequency of crabs and pits instead of increasing world speed.

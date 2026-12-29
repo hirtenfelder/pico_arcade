@@ -2,6 +2,7 @@
 #include <string.h>
 
 #include "game.h"
+#include "picolino_themes.h"
 
 #define RUNNER_X 34
 #define RUNNER_WIDTH 21
@@ -9,7 +10,7 @@
 #define GROUND_Y 101
 #define OBJECT_CAPACITY 18
 #define START_SPEED 50.0f
-#define MAX_SPEED 70.0f
+#define MAX_SPEED 50.0f
 #define ANIMAL_SPEED_SCALE 0.72f
 #define ANIMAL_WALK_PHASE_FRAMES 16u
 #define ANIMAL_SPRITE_WIDTH 20
@@ -19,11 +20,10 @@
 #define FINISH_FLAG_WIDTH 23
 #define FINISH_FLAG_HEIGHT 16
 #define EXTRA_LIFE_COIN_THRESHOLD 100u
-#define SCENERY_THEME_COUNT 7u
-#define SNOWFLAKE_COUNT 18u
-#define GRAVITY 610.0f
+#define RAMP_MAX_WIDTH 104
+#define GRAVITY 470.0f
 #define JUMP_SPEED -210.0f
-#define JUMP_HOLD_SECONDS 0.22f
+#define JUMP_HOLD_SECONDS 0.24f
 
 #define COLOR_PIT 0x0000
 #define COLOR_PIT_EDGE 0x4208
@@ -72,6 +72,7 @@ typedef struct {
     float defeat_timer;
     bool active;
     bool defeated;
+    uint8_t ramp_surface[RAMP_MAX_WIDTH + 1];
 } object_t;
 
 typedef enum {
@@ -79,99 +80,6 @@ typedef enum {
     ROUND_COMPLETE,
     ROUND_LIFE_LOST
 } round_state_t;
-
-typedef struct {
-    uint16_t sky;
-    uint16_t far_mountain;
-    uint16_t near_mountain;
-    uint16_t cloud;
-    uint16_t sky_accent;
-    uint16_t ground_surface;
-    uint16_t ground_soil;
-    uint16_t ground_top;
-    uint16_t ground_detail;
-    uint16_t platform;
-    uint16_t platform_top;
-    uint16_t tree_dark;
-    uint16_t tree;
-    uint16_t tree_light;
-    uint16_t tree_trunk;
-    uint16_t flowers[3];
-    uint16_t lava_crack;
-} scenery_palette_t;
-
-static const scenery_palette_t scenery_palettes[SCENERY_THEME_COUNT] = {
-    {
-        .sky = 0x2D7F, .far_mountain = 0x1D5A, .near_mountain = 0x2678,
-        .cloud = COLOR_TEXT, .sky_accent = COLOR_PICO_SCARF,
-        .ground_surface = COLOR_GROUND, .ground_soil = 0x9B74,
-        .ground_top = 0xD6BA, .ground_detail = COLOR_MUTED,
-        .platform = 0x4A69, .platform_top = 0x07E0,
-        .tree_dark = 0x0320, .tree = 0x04A0, .tree_light = 0x07E0,
-        .tree_trunk = 0x79E0,
-        .flowers = {0xF81F, 0xFFE0, COLOR_FLOWER_WHITE}, .lava_crack = 0
-    },
-    {
-        .sky = 0x9356, .far_mountain = 0x49AE, .near_mountain = 0x7211,
-        .cloud = 0xF5FA, .sky_accent = 0xFFE0,
-        .ground_surface = 0x69CC, .ground_soil = 0x416A,
-        .ground_top = 0xBB32, .ground_detail = 0x822E,
-        .platform = 0x7A0F, .platform_top = 0xFFE0,
-        .tree_dark = 0x18C7, .tree = 0x323B, .tree_light = 0x6BB2,
-        .tree_trunk = 0x69EA,
-        .flowers = {0xF81F, 0xFEA0, 0xF5FA}, .lava_crack = 0
-    },
-    {
-        .sky = 0x0885, .far_mountain = 0x08E9, .near_mountain = 0x116C,
-        .cloud = 0x8D18, .sky_accent = 0xFFFE,
-        .ground_surface = 0x1988, .ground_soil = 0x08C5,
-        .ground_top = 0x326C, .ground_detail = 0x5350,
-        .platform = 0x19A6, .platform_top = 0x5DDF,
-        .tree_dark = 0x08C4, .tree = 0x0A0A, .tree_light = 0x1BB0,
-        .tree_trunk = 0x422B,
-        .flowers = {0x6F5F, 0xFFE0, COLOR_FLOWER_WHITE}, .lava_crack = 0
-    },
-    {
-        .sky = 0x7DDF, .far_mountain = 0xD6FA, .near_mountain = 0xB5F5,
-        .cloud = COLOR_FLOWER_WHITE, .sky_accent = 0xEFFF,
-        .ground_surface = COLOR_FLOWER_WHITE, .ground_soil = 0x9DFF,
-        .ground_top = COLOR_FLOWER_WHITE, .ground_detail = 0x7DDF,
-        .platform = 0x5DDF, .platform_top = COLOR_FLOWER_WHITE,
-        .tree_dark = 0x329F, .tree = 0x5DDF, .tree_light = COLOR_FLOWER_WHITE,
-        .tree_trunk = 0x7DDF,
-        .flowers = {COLOR_FLOWER_WHITE, 0xD7BF, 0x7DFF}, .lava_crack = 0
-    },
-    {
-        .sky = 0xF5F0, .far_mountain = 0xBB48, .near_mountain = 0x9267,
-        .cloud = 0xFF37, .sky_accent = COLOR_PICO_SCARF,
-        .ground_surface = 0xDCEA, .ground_soil = 0xABA8,
-        .ground_top = 0xF66F, .ground_detail = 0xC449,
-        .platform = 0xC4A7, .platform_top = 0xFFE0,
-        .tree_dark = 0x4200, .tree = 0x73E5, .tree_light = 0xBFEA,
-        .tree_trunk = 0x9A06,
-        .flowers = {0xFFE0, 0xFD20, COLOR_FLOWER_WHITE}, .lava_crack = 0
-    },
-    {
-        .sky = 0x5BB0, .far_mountain = 0x3A6B, .near_mountain = 0x6B8F,
-        .cloud = 0xBE19, .sky_accent = 0xD6BA,
-        .ground_surface = 0x5ACB, .ground_soil = 0x31C7,
-        .ground_top = 0x8C72, .ground_detail = 0x73D0,
-        .platform = 0x528A, .platform_top = 0xBDF7,
-        .tree_dark = 0x2104, .tree = 0x632C, .tree_light = 0x9CF3,
-        .tree_trunk = 0x632C,
-        .flowers = {0xCE79, 0xF6C5, COLOR_FLOWER_WHITE}, .lava_crack = 0
-    },
-    {
-        .sky = 0x3082, .far_mountain = 0x1882, .near_mountain = 0x40A2,
-        .cloud = 0x6228, .sky_accent = 0xFD20,
-        .ground_surface = 0x58C1, .ground_soil = 0x1841,
-        .ground_top = 0xF222, .ground_detail = 0xFC82,
-        .platform = 0x9000, .platform_top = 0xF800,
-        .tree_dark = 0x1800, .tree = 0x5000, .tree_light = 0xF800,
-        .tree_trunk = 0x5800,
-        .flowers = {0xFD20, 0xFFE0, 0xF800}, .lava_crack = 0xFD20
-    }
-};
 
 static object_t objects[OBJECT_CAPACITY];
 static float pico_y;
@@ -198,14 +106,13 @@ static bool finish_flag_active;
 static float finish_flag_x;
 static round_state_t round_state;
 
-static const scenery_palette_t *current_scenery(void) {
-    const uint32_t theme_index =
-        round_number == 0 ? 0 : (round_number - 1u) % SCENERY_THEME_COUNT;
-    return &scenery_palettes[theme_index];
-}
-
 static int pixel_round(float position) {
     return position >= 0.0f ? (int)(position + 0.5f) : (int)(position - 0.5f);
+}
+
+static int theme_enemy_hop_offset(void) {
+    const uint8_t phase = animation_frame & 31u;
+    return phase < 16u ? phase / 3u : (31u - phase) / 3u;
 }
 
 static uint32_t next_random(void) {
@@ -283,6 +190,15 @@ static bool add_object(object_type_t type, float x, int y, int width, int height
             objects[i].defeat_timer = 0;
             objects[i].active = true;
             objects[i].defeated = false;
+            if (type == OBJECT_RAMP) {
+                for (int column = 0; column <= width; ++column) {
+                    const float progress = (float)column / (float)width;
+                    const float rise = progress < 0.5f ? progress * 2.0f :
+                                       (1.0f - progress) * 2.0f;
+                    objects[i].ramp_surface[column] =
+                        (uint8_t)(height * rise + 0.5f);
+                }
+            }
             return true;
         }
     }
@@ -301,7 +217,13 @@ static bool add_platform_pattern(float x, int y, int width, int coin_y) {
 
 static bool spawn_pattern(void) {
     const float x = SCREEN_WIDTH + 12.0f;
-    const uint32_t pattern = (next_random() >> 24) % 8u;
+    uint32_t pattern = (next_random() >> 24) % 8u;
+    if (round_number >= 3u) {
+        static const uint8_t harder_patterns[10] = {
+            0, 0, 1, 1, 2, 3, 4, 5, 6, 7
+        };
+        pattern = harder_patterns[next_random() % 10u];
+    }
     bool added = false;
 
     switch (pattern) {
@@ -349,7 +271,7 @@ static bool spawn_pattern(void) {
 
     const uint32_t difficulty_steps =
         round_number > 7u ? 6u : round_number - 1u;
-    const float spacing_reduction = (float)difficulty_steps * 4.0f;
+    const float spacing_reduction = (float)difficulty_steps * 6.0f;
     spawn_distance = added ?
         112.0f + (float)(next_random() % 49u) - spacing_reduction : 32.0f;
     return added;
@@ -397,17 +319,14 @@ static const object_t *ramp_at_runner(void) {
 }
 
 static float ramp_surface_y(const object_t *ramp, float x) {
-    // Rasterize the moving ramp from one pixel-snapped origin.  Using the
-    // fractional world position here lets adjacent columns alternate between
-    // two rounded heights while the ramp is scrolling.
     const float snapped_x = (float)pixel_round(ramp->x);
-    const float progress = (x - snapped_x) / ramp->width;
-    if (progress <= 0 || progress >= 1) {
-        return (float)ramp->y;
+    int column = pixel_round(x - snapped_x);
+    if (column < 0) {
+        column = 0;
+    } else if (column > ramp->width) {
+        column = ramp->width;
     }
-    const float rise = progress < 0.5f ? progress * 2.0f :
-                       (1.0f - progress) * 2.0f;
-    return (float)ramp->y - ramp->height * rise;
+    return (float)ramp->y - ramp->ramp_surface[column];
 }
 
 static float ground_level_at(float x) {
@@ -482,7 +401,8 @@ static bool try_stomp_animal(float previous_bottom, float current_bottom) {
     for (size_t i = 0; i < OBJECT_CAPACITY; ++i) {
         object_t *animal = &objects[i];
         if (!animal->active || animal->defeated ||
-            (animal->type != OBJECT_FOX && animal->type != OBJECT_TURTLE)) {
+            (animal->type != OBJECT_CRAB && animal->type != OBJECT_FOX &&
+             animal->type != OBJECT_TURTLE)) {
             continue;
         }
         const float top = animal_top(animal);
@@ -540,6 +460,9 @@ static void update(float delta_seconds, game_input_t input) {
             const float object_speed = is_animal ?
                                        world_speed * ANIMAL_SPEED_SCALE : world_speed;
             object->x -= object_speed * delta_seconds;
+            if (object->type == OBJECT_CRAB && !object->defeated) {
+                object->y = GROUND_Y - object->height - theme_enemy_hop_offset();
+            }
             if (object->defeated) {
                 object->defeat_timer -= delta_seconds;
                 if (object->defeat_timer <= 0) {
@@ -650,11 +573,8 @@ static void update(float delta_seconds, game_input_t input) {
         if (object->defeated) {
             continue;
         }
-        if (object->type == OBJECT_CRAB && overlaps_runner(object)) {
-            lose_life();
-            break;
-        }
-        if ((object->type == OBJECT_FOX || object->type == OBJECT_TURTLE) &&
+        if ((object->type == OBJECT_CRAB || object->type == OBJECT_FOX ||
+             object->type == OBJECT_TURTLE) &&
             overlaps_animal(object)) {
             lose_life();
             break;
@@ -700,25 +620,6 @@ static void draw_cloud(int x, int y, uint16_t color) {
     ui_fill_rect(x, y + 5, 26, 3, color);
 }
 
-static void draw_snow(void) {
-    static const uint8_t snowflakes[SNOWFLAKE_COUNT][3] = {
-        {7, 12, 7}, {19, 39, 11}, {31, 5, 9}, {44, 58, 13},
-        {56, 25, 8}, {68, 72, 12}, {79, 15, 10}, {91, 48, 14},
-        {103, 3, 9}, {115, 64, 11}, {128, 31, 13}, {141, 79, 8},
-        {153, 21, 12}, {12, 87, 10}, {52, 44, 15}, {86, 91, 9},
-        {122, 55, 14}, {148, 7, 11}
-    };
-
-    for (size_t i = 0; i < SNOWFLAKE_COUNT; ++i) {
-        const int drift = (int)(scenery_scroll * 0.06f) % SCREEN_WIDTH;
-        const int x = ((int)snowflakes[i][0] - drift + SCREEN_WIDTH) % SCREEN_WIDTH;
-        const int y = (snowflakes[i][1] +
-                       (int)(snow_fall * snowflakes[i][2])) % (GROUND_Y - 2);
-        const int size = (i & 1u) == 0 ? 2 : 1;
-        ui_fill_rect(x, y, size, size, COLOR_FLOWER_WHITE);
-    }
-}
-
 static void draw_mountain(int center_x, int peak_y, int half_width, uint16_t color) {
     for (int y = peak_y; y < GROUND_Y; y += 2) {
         const int width = (y - peak_y) * half_width / (GROUND_Y - peak_y);
@@ -730,7 +631,8 @@ static void draw_ramp(const object_t *ramp, const scenery_palette_t *palette) {
     const int first_x = pixel_round(ramp->x);
     const int last_x = first_x + ramp->width;
     for (int x = first_x; x <= last_x; ++x) {
-        const int surface_y = (int)(ramp_surface_y(ramp, x + 0.5f) + 0.5f);
+        const int column = x - first_x;
+        const int surface_y = ramp->y - ramp->ramp_surface[column];
         ui_fill_rect(x, surface_y, 1, SCREEN_HEIGHT - surface_y,
                      palette->ground_soil);
         ui_fill_rect(x, surface_y, 1, 2, palette->ground_surface);
@@ -770,7 +672,7 @@ static void draw_flower(int x, int ground_y, unsigned int variant,
 }
 
 static void draw_background(void) {
-    const scenery_palette_t *palette = current_scenery();
+    const scenery_palette_t *palette = picolino_current_scenery(round_number);
     ui_clear_screen(palette->sky);
     ui_fill_rect(121, 31, 12, 12, palette->sky_accent);
     ui_fill_rect(124, 26, 6, 3, palette->sky_accent);
@@ -788,9 +690,8 @@ static void draw_background(void) {
     }
     draw_cloud(126 - (int)(scenery_scroll * 0.09f) % 175, 27, palette->cloud);
     draw_cloud(49 - (int)(scenery_scroll * 0.05f) % 175, 51, palette->cloud);
-    if ((round_number - 1u) % SCENERY_THEME_COUNT == 3u) {
-        draw_snow();
-    }
+    picolino_draw_background_animation(scenery_scroll, snow_fall, GROUND_Y,
+                                       round_number);
 
     const float tree_scroll = scenery_scroll * 0.27f;
     const int first_tree_cell = (int)(tree_scroll / 112.0f) - 1;
@@ -864,9 +765,13 @@ static void draw_defeated_animal(const object_t *animal) {
     if (elapsed < 0.17f) {
         const int squash_y = animal->y + animal->height - 4;
         const uint16_t dark = animal->type == OBJECT_FOX ?
-                              COLOR_FOX_DARK : COLOR_TURTLE_DARK;
+                              COLOR_FOX_DARK :
+                              animal->type == OBJECT_TURTLE ?
+                              COLOR_TURTLE_DARK : COLOR_CRAB_DARK;
         const uint16_t body = animal->type == OBJECT_FOX ?
-                              COLOR_FOX : COLOR_TURTLE_SHELL;
+                              COLOR_FOX :
+                              animal->type == OBJECT_TURTLE ?
+                              COLOR_TURTLE_SHELL : COLOR_CRAB;
         ui_fill_rect(x + 2, squash_y, animal->width - 4, 4, dark);
         ui_fill_rect(x + 4, squash_y + 1, animal->width - 8, 2, body);
         ui_fill_rect(x + 5, squash_y - 2, 2, 2, COLOR_COIN);
@@ -889,29 +794,24 @@ static void draw_animal_rect(int x, int y, int offset_x, int width, int height,
 
 static void draw_object(const object_t *object) {
     const int x = pixel_round(object->x);
-    const scenery_palette_t *palette = current_scenery();
+    const scenery_palette_t *palette = picolino_current_scenery(round_number);
     switch (object->type) {
     case OBJECT_CRAB:
-        ui_fill_rect(x + 4, object->y + 6, 14, 8, COLOR_CRAB_DARK);
-        ui_fill_rect(x + 5, object->y + 5, 12, 7, COLOR_CRAB);
-        ui_fill_rect(x + 7, object->y + 5, 8, 2, COLOR_CRAB_LIGHT);
-        ui_fill_rect(x + 1, object->y + 6, 4, 4, COLOR_CRAB_DARK);
-        ui_fill_rect(x, object->y + 4, 3, 3, COLOR_CRAB_LIGHT);
-        ui_fill_rect(x + 17, object->y + 6, 4, 4, COLOR_CRAB_DARK);
-        ui_fill_rect(x + 19, object->y + 4, 3, 3, COLOR_CRAB_LIGHT);
-        ui_fill_rect(x + 8, object->y + 2, 2, 4, COLOR_CRAB_DARK);
-        ui_fill_rect(x + 13, object->y + 2, 2, 4, COLOR_CRAB_DARK);
-        ui_fill_rect(x + 8, object->y + 1, 2, 2, COLOR_TEXT);
-        ui_fill_rect(x + 13, object->y + 1, 2, 2, COLOR_TEXT);
-        ui_fill_rect(x + 9, object->y + 2, 1, 1, COLOR_BLACK);
-        ui_fill_rect(x + 14, object->y + 2, 1, 1, COLOR_BLACK);
-        ui_fill_rect(x + 5, object->y + 12, 3, 3, COLOR_CRAB_DARK);
-        ui_fill_rect(x + 9, object->y + 12, 3, 3, COLOR_CRAB_DARK);
-        ui_fill_rect(x + 14, object->y + 12, 3, 3, COLOR_CRAB_DARK);
+        if (object->defeated) {
+            draw_defeated_animal(object);
+            break;
+        }
+        picolino_draw_theme_enemy(x, object->y,
+                                  picolino_current_theme_index(round_number));
         break;
     case OBJECT_FOX:
         if (object->defeated) {
             draw_defeated_animal(object);
+            break;
+        }
+        if (picolino_draw_theme_animal(
+                x, object->y, picolino_current_theme_index(round_number),
+                animation_frame)) {
             break;
         }
         {
@@ -981,7 +881,8 @@ static void draw_picolino_at(int x, int y, bool show_shadow) {
     if (show_shadow && !grounded) {
         const int shadow_width = pico_y < GROUND_Y - RUNNER_HEIGHT - 30 ? 9 : 18;
         ui_fill_rect(x + 10 - shadow_width / 2, GROUND_Y + 3,
-                     shadow_width, 2, current_scenery()->ground_soil);
+                     shadow_width, 2,
+                     picolino_current_scenery(round_number)->ground_soil);
     }
 
     ui_fill_rect(x + 1, y + 11, 7, 10, COLOR_PICO_PACK_DARK);
@@ -1025,13 +926,6 @@ static void draw_picolino_at(int x, int y, bool show_shadow) {
 
 static void draw_picolino(void) {
     draw_picolino_at(RUNNER_X, (int)pico_y, true);
-}
-
-static const char *round_name(void) {
-    static const char *const names[SCENERY_THEME_COUNT] = {
-        "GREEN", "DUSK", "NIGHT", "SNOW", "DESERT", "ROCKY", "LAVA"
-    };
-    return names[(round_number - 1u) % SCENERY_THEME_COUNT];
 }
 
 static void draw_finish_flag(void) {
@@ -1100,7 +994,7 @@ static void draw(void) {
     ui_draw_number(48, 2, lives, COLOR_TEXT);
     ui_draw_text(64, 2, "ROUND", COLOR_ACCENT, 1);
     ui_draw_number(95, 2, round_number, COLOR_TEXT);
-    const char *name = round_name();
+    const char *name = picolino_theme_name(round_number);
     const int name_width = (int)strlen(name) * 6;
     ui_draw_text(SCREEN_WIDTH - name_width - 2, 2, name, COLOR_TEXT, 1);
 
