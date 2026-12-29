@@ -50,7 +50,8 @@ to complete the round. Press BOOTSEL to continue to the next round. After a lost
 press BOOTSEL to restart the current round. Losing all lives ends the run.
 Foxes and turtles walk slowly across the screen. Sparse trees and flowers are
 scattered across the scrolling background. Scenery colors cycle by round through green, dusk,
-night, desert, rocky, and lava themes.
+night, snow, desert, rocky, and lava themes. The snow theme uses a white-and-blue
+landscape with falling snow.
 
 ### Star Defender
 

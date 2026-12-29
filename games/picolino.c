@@ -19,7 +19,8 @@
 #define FINISH_FLAG_WIDTH 23
 #define FINISH_FLAG_HEIGHT 16
 #define EXTRA_LIFE_COIN_THRESHOLD 100u
-#define SCENERY_THEME_COUNT 6u
+#define SCENERY_THEME_COUNT 7u
+#define SNOWFLAKE_COUNT 18u
 #define GRAVITY 610.0f
 #define JUMP_SPEED -210.0f
 #define JUMP_HOLD_SECONDS 0.22f
@@ -27,8 +28,6 @@
 #define COLOR_PIT 0x0000
 #define COLOR_PIT_EDGE 0x4208
 #define COLOR_ROUND_PANEL 0x1D5A
-#define COLOR_PLATFORM 0x5AEB
-#define COLOR_PLATFORM_TOP 0x07E0
 #define COLOR_CRAB 0xF800
 #define COLOR_CRAB_DARK 0x9000
 #define COLOR_CRAB_LIGHT 0xFD20
@@ -91,6 +90,8 @@ typedef struct {
     uint16_t ground_soil;
     uint16_t ground_top;
     uint16_t ground_detail;
+    uint16_t platform;
+    uint16_t platform_top;
     uint16_t tree_dark;
     uint16_t tree;
     uint16_t tree_light;
@@ -105,6 +106,7 @@ static const scenery_palette_t scenery_palettes[SCENERY_THEME_COUNT] = {
         .cloud = COLOR_TEXT, .sky_accent = COLOR_PICO_SCARF,
         .ground_surface = COLOR_GROUND, .ground_soil = 0x9B74,
         .ground_top = 0xD6BA, .ground_detail = COLOR_MUTED,
+        .platform = 0x4A69, .platform_top = 0x07E0,
         .tree_dark = 0x0320, .tree = 0x04A0, .tree_light = 0x07E0,
         .tree_trunk = 0x79E0,
         .flowers = {0xF81F, 0xFFE0, COLOR_FLOWER_WHITE}, .lava_crack = 0
@@ -114,6 +116,7 @@ static const scenery_palette_t scenery_palettes[SCENERY_THEME_COUNT] = {
         .cloud = 0xF5FA, .sky_accent = 0xFFE0,
         .ground_surface = 0x69CC, .ground_soil = 0x416A,
         .ground_top = 0xBB32, .ground_detail = 0x822E,
+        .platform = 0x7A0F, .platform_top = 0xFFE0,
         .tree_dark = 0x18C7, .tree = 0x323B, .tree_light = 0x6BB2,
         .tree_trunk = 0x69EA,
         .flowers = {0xF81F, 0xFEA0, 0xF5FA}, .lava_crack = 0
@@ -123,15 +126,27 @@ static const scenery_palette_t scenery_palettes[SCENERY_THEME_COUNT] = {
         .cloud = 0x8D18, .sky_accent = 0xFFFE,
         .ground_surface = 0x1988, .ground_soil = 0x08C5,
         .ground_top = 0x326C, .ground_detail = 0x5350,
+        .platform = 0x19A6, .platform_top = 0x5DDF,
         .tree_dark = 0x08C4, .tree = 0x0A0A, .tree_light = 0x1BB0,
         .tree_trunk = 0x422B,
         .flowers = {0x6F5F, 0xFFE0, COLOR_FLOWER_WHITE}, .lava_crack = 0
+    },
+    {
+        .sky = 0x7DDF, .far_mountain = 0xD6FA, .near_mountain = 0xB5F5,
+        .cloud = COLOR_FLOWER_WHITE, .sky_accent = 0xEFFF,
+        .ground_surface = COLOR_FLOWER_WHITE, .ground_soil = 0x9DFF,
+        .ground_top = COLOR_FLOWER_WHITE, .ground_detail = 0x7DDF,
+        .platform = 0x5DDF, .platform_top = COLOR_FLOWER_WHITE,
+        .tree_dark = 0x329F, .tree = 0x5DDF, .tree_light = COLOR_FLOWER_WHITE,
+        .tree_trunk = 0x7DDF,
+        .flowers = {COLOR_FLOWER_WHITE, 0xD7BF, 0x7DFF}, .lava_crack = 0
     },
     {
         .sky = 0xF5F0, .far_mountain = 0xBB48, .near_mountain = 0x9267,
         .cloud = 0xFF37, .sky_accent = COLOR_PICO_SCARF,
         .ground_surface = 0xDCEA, .ground_soil = 0xABA8,
         .ground_top = 0xF66F, .ground_detail = 0xC449,
+        .platform = 0xC4A7, .platform_top = 0xFFE0,
         .tree_dark = 0x4200, .tree = 0x73E5, .tree_light = 0xBFEA,
         .tree_trunk = 0x9A06,
         .flowers = {0xFFE0, 0xFD20, COLOR_FLOWER_WHITE}, .lava_crack = 0
@@ -141,6 +156,7 @@ static const scenery_palette_t scenery_palettes[SCENERY_THEME_COUNT] = {
         .cloud = 0xBE19, .sky_accent = 0xD6BA,
         .ground_surface = 0x5ACB, .ground_soil = 0x31C7,
         .ground_top = 0x8C72, .ground_detail = 0x73D0,
+        .platform = 0x528A, .platform_top = 0xBDF7,
         .tree_dark = 0x2104, .tree = 0x632C, .tree_light = 0x9CF3,
         .tree_trunk = 0x632C,
         .flowers = {0xCE79, 0xF6C5, COLOR_FLOWER_WHITE}, .lava_crack = 0
@@ -150,6 +166,7 @@ static const scenery_palette_t scenery_palettes[SCENERY_THEME_COUNT] = {
         .cloud = 0x6228, .sky_accent = 0xFD20,
         .ground_surface = 0x58C1, .ground_soil = 0x1841,
         .ground_top = 0xF222, .ground_detail = 0xFC82,
+        .platform = 0x9000, .platform_top = 0xF800,
         .tree_dark = 0x1800, .tree = 0x5000, .tree_light = 0xF800,
         .tree_trunk = 0x5800,
         .flowers = {0xFD20, 0xFFE0, 0xF800}, .lava_crack = 0xFD20
@@ -163,6 +180,7 @@ static float jump_hold_elapsed;
 static float game_speed;
 static float spawn_distance;
 static float scenery_scroll;
+static float snow_fall;
 static uint32_t current_score;
 static uint32_t best_score;
 static uint32_t coin_count;
@@ -184,6 +202,10 @@ static const scenery_palette_t *current_scenery(void) {
     const uint32_t theme_index =
         round_number == 0 ? 0 : (round_number - 1u) % SCENERY_THEME_COUNT;
     return &scenery_palettes[theme_index];
+}
+
+static int pixel_round(float position) {
+    return position >= 0.0f ? (int)(position + 0.5f) : (int)(position - 0.5f);
 }
 
 static uint32_t next_random(void) {
@@ -335,6 +357,7 @@ static bool spawn_pattern(void) {
 
 static void picolino_start(void) {
     scenery_scroll = 0;
+    snow_fall = 0;
     current_score = 0;
     coin_count = 0;
     lives = 3;
@@ -374,7 +397,11 @@ static const object_t *ramp_at_runner(void) {
 }
 
 static float ramp_surface_y(const object_t *ramp, float x) {
-    const float progress = (x - ramp->x) / ramp->width;
+    // Rasterize the moving ramp from one pixel-snapped origin.  Using the
+    // fractional world position here lets adjacent columns alternate between
+    // two rounded heights while the ramp is scrolling.
+    const float snapped_x = (float)pixel_round(ramp->x);
+    const float progress = (x - snapped_x) / ramp->width;
     if (progress <= 0 || progress >= 1) {
         return (float)ramp->y;
     }
@@ -655,6 +682,7 @@ static void update(float delta_seconds, game_input_t input) {
         game_speed = MAX_SPEED;
     }
     scenery_scroll += world_speed * delta_seconds;
+    snow_fall += delta_seconds;
     if (patterns_remaining > 0) {
         spawn_distance -= world_speed * delta_seconds;
         if (spawn_distance <= 0 && spawn_pattern()) {
@@ -672,6 +700,25 @@ static void draw_cloud(int x, int y, uint16_t color) {
     ui_fill_rect(x, y + 5, 26, 3, color);
 }
 
+static void draw_snow(void) {
+    static const uint8_t snowflakes[SNOWFLAKE_COUNT][3] = {
+        {7, 12, 7}, {19, 39, 11}, {31, 5, 9}, {44, 58, 13},
+        {56, 25, 8}, {68, 72, 12}, {79, 15, 10}, {91, 48, 14},
+        {103, 3, 9}, {115, 64, 11}, {128, 31, 13}, {141, 79, 8},
+        {153, 21, 12}, {12, 87, 10}, {52, 44, 15}, {86, 91, 9},
+        {122, 55, 14}, {148, 7, 11}
+    };
+
+    for (size_t i = 0; i < SNOWFLAKE_COUNT; ++i) {
+        const int drift = (int)(scenery_scroll * 0.06f) % SCREEN_WIDTH;
+        const int x = ((int)snowflakes[i][0] - drift + SCREEN_WIDTH) % SCREEN_WIDTH;
+        const int y = (snowflakes[i][1] +
+                       (int)(snow_fall * snowflakes[i][2])) % (GROUND_Y - 2);
+        const int size = (i & 1u) == 0 ? 2 : 1;
+        ui_fill_rect(x, y, size, size, COLOR_FLOWER_WHITE);
+    }
+}
+
 static void draw_mountain(int center_x, int peak_y, int half_width, uint16_t color) {
     for (int y = peak_y; y < GROUND_Y; y += 2) {
         const int width = (y - peak_y) * half_width / (GROUND_Y - peak_y);
@@ -680,8 +727,8 @@ static void draw_mountain(int center_x, int peak_y, int half_width, uint16_t col
 }
 
 static void draw_ramp(const object_t *ramp, const scenery_palette_t *palette) {
-    const int first_x = (int)ramp->x;
-    const int last_x = (int)(ramp->x + ramp->width);
+    const int first_x = pixel_round(ramp->x);
+    const int last_x = first_x + ramp->width;
     for (int x = first_x; x <= last_x; ++x) {
         const int surface_y = (int)(ramp_surface_y(ramp, x + 0.5f) + 0.5f);
         ui_fill_rect(x, surface_y, 1, SCREEN_HEIGHT - surface_y,
@@ -741,6 +788,9 @@ static void draw_background(void) {
     }
     draw_cloud(126 - (int)(scenery_scroll * 0.09f) % 175, 27, palette->cloud);
     draw_cloud(49 - (int)(scenery_scroll * 0.05f) % 175, 51, palette->cloud);
+    if ((round_number - 1u) % SCENERY_THEME_COUNT == 3u) {
+        draw_snow();
+    }
 
     const float tree_scroll = scenery_scroll * 0.27f;
     const int first_tree_cell = (int)(tree_scroll / 112.0f) - 1;
@@ -780,7 +830,7 @@ static void draw_background(void) {
             draw_ramp(object, palette);
         }
         if (object->active && object->type == OBJECT_PIT) {
-            const int x = (int)object->x;
+            const int x = pixel_round(object->x);
             ui_fill_rect(x, GROUND_Y, object->width, SCREEN_HEIGHT - GROUND_Y,
                          COLOR_PIT);
             ui_fill_rect(x, GROUND_Y, 2, 4, COLOR_PIT_EDGE);
@@ -838,7 +888,8 @@ static void draw_animal_rect(int x, int y, int offset_x, int width, int height,
 }
 
 static void draw_object(const object_t *object) {
-    const int x = (int)object->x;
+    const int x = pixel_round(object->x);
+    const scenery_palette_t *palette = current_scenery();
     switch (object->type) {
     case OBJECT_CRAB:
         ui_fill_rect(x + 4, object->y + 6, 14, 8, COLOR_CRAB_DARK);
@@ -904,11 +955,12 @@ static void draw_object(const object_t *object) {
         }
         break;
     case OBJECT_PLATFORM:
-        ui_fill_rect(x, object->y, object->width, object->height, COLOR_PLATFORM);
-        ui_fill_rect(x, object->y, object->width, 3, COLOR_PLATFORM_TOP);
+        ui_fill_rect(x, object->y, object->width, object->height,
+                     palette->platform);
+        ui_fill_rect(x, object->y, object->width, 3, palette->platform_top);
         for (int tile = x + 5; tile < x + object->width; tile += 12) {
             ui_fill_rect(tile, object->y + 4, 1, object->height - 4,
-                         COLOR_PLATFORM_TOP);
+                         palette->platform_top);
         }
         break;
     case OBJECT_COIN:
@@ -977,7 +1029,7 @@ static void draw_picolino(void) {
 
 static const char *round_name(void) {
     static const char *const names[SCENERY_THEME_COUNT] = {
-        "GREEN", "DUSK", "NIGHT", "DESERT", "ROCKY", "LAVA"
+        "GREEN", "DUSK", "NIGHT", "SNOW", "DESERT", "ROCKY", "LAVA"
     };
     return names[(round_number - 1u) % SCENERY_THEME_COUNT];
 }
@@ -987,7 +1039,7 @@ static void draw_finish_flag(void) {
         return;
     }
 
-    const int x = (int)finish_flag_x;
+    const int x = pixel_round(finish_flag_x);
     const int top = GROUND_Y - 43;
     ui_fill_rect(x, top, 3, GROUND_Y - top, COLOR_MUTED);
     ui_fill_rect(x - 1, top - 2, 5, 3, COLOR_ACCENT);
