@@ -16,6 +16,8 @@
 #define ROUND_BASE_PATTERN_COUNT 24u
 #define ROUND_MAX_PATTERN_COUNT 40u
 #define ROUND_PATTERN_INCREMENT 4u
+#define FINISH_FLAG_WIDTH 23
+#define FINISH_FLAG_HEIGHT 16
 #define EXTRA_LIFE_COIN_THRESHOLD 100u
 #define SCENERY_THEME_COUNT 6u
 #define GRAVITY 610.0f
@@ -174,6 +176,8 @@ static bool grounded;
 static bool grounded_on_platform;
 static bool jump_active;
 static bool game_over;
+static bool finish_flag_active;
+static float finish_flag_x;
 static round_state_t round_state;
 
 static const scenery_palette_t *current_scenery(void) {
@@ -207,6 +211,8 @@ static void begin_round(void) {
     grounded_on_platform = false;
     jump_active = false;
     spawn_distance = 152;
+    finish_flag_x = SCREEN_WIDTH + 12.0f;
+    finish_flag_active = false;
     patterns_remaining = patterns_per_round();
     const float starting_speed =
         START_SPEED + (float)(round_number - 1u) * 2.0f;
@@ -431,6 +437,18 @@ static bool overlaps_runner(const object_t *object) {
            runner_top < object->y + object->height;
 }
 
+static bool overlaps_finish_flag(void) {
+    const float runner_left = RUNNER_X + 3.0f;
+    const float runner_right = RUNNER_X + RUNNER_WIDTH - 2.0f;
+    const float runner_top = pico_y + 2.0f;
+    const float runner_bottom = pico_y + RUNNER_HEIGHT - 2.0f;
+    const float flag_top = GROUND_Y - 43.0f;
+    return runner_right > finish_flag_x &&
+           runner_left < finish_flag_x + FINISH_FLAG_WIDTH &&
+           runner_bottom > flag_top &&
+           runner_top < GROUND_Y;
+}
+
 static bool try_stomp_animal(float previous_bottom, float current_bottom) {
     const float runner_left = RUNNER_X + 3.0f;
     const float runner_right = RUNNER_X + RUNNER_WIDTH - 2.0f;
@@ -472,7 +490,6 @@ static void update(float delta_seconds, game_input_t input) {
         }
         return;
     }
-
     const bool was_grounded = grounded;
     const bool jump_started = input.pressed && grounded;
     const float previous_bottom = pico_y + RUNNER_HEIGHT;
@@ -485,6 +502,9 @@ static void update(float delta_seconds, game_input_t input) {
     }
 
     const float world_speed = world_speed_at_runner();
+    if (finish_flag_active) {
+        finish_flag_x -= world_speed * delta_seconds;
+    }
     for (size_t i = 0; i < OBJECT_CAPACITY; ++i) {
         object_t *object = &objects[i];
         if (object->active) {
@@ -614,6 +634,10 @@ static void update(float delta_seconds, game_input_t input) {
         }
     }
 
+    if (finish_flag_active && overlaps_finish_flag()) {
+        round_state = ROUND_COMPLETE;
+    }
+
     current_score = coin_count;
     if (current_score > best_score) {
         best_score = current_score;
@@ -637,7 +661,7 @@ static void update(float delta_seconds, game_input_t input) {
             --patterns_remaining;
         }
     } else if (!has_active_objects()) {
-        round_state = ROUND_COMPLETE;
+        finish_flag_active = true;
     }
     ++animation_frame;
 }
@@ -901,11 +925,8 @@ static void draw_object(const object_t *object) {
     }
 }
 
-static void draw_picolino(void) {
-    const int x = RUNNER_X;
-    const int y = (int)pico_y;
-
-    if (!grounded) {
+static void draw_picolino_at(int x, int y, bool show_shadow) {
+    if (show_shadow && !grounded) {
         const int shadow_width = pico_y < GROUND_Y - RUNNER_HEIGHT - 30 ? 9 : 18;
         ui_fill_rect(x + 10 - shadow_width / 2, GROUND_Y + 3,
                      shadow_width, 2, current_scenery()->ground_soil);
@@ -950,6 +971,36 @@ static void draw_picolino(void) {
     }
 }
 
+static void draw_picolino(void) {
+    draw_picolino_at(RUNNER_X, (int)pico_y, true);
+}
+
+static const char *round_name(void) {
+    static const char *const names[SCENERY_THEME_COUNT] = {
+        "GREEN", "DUSK", "NIGHT", "DESERT", "ROCKY", "LAVA"
+    };
+    return names[(round_number - 1u) % SCENERY_THEME_COUNT];
+}
+
+static void draw_finish_flag(void) {
+    if (!finish_flag_active) {
+        return;
+    }
+
+    const int x = (int)finish_flag_x;
+    const int top = GROUND_Y - 43;
+    ui_fill_rect(x, top, 3, GROUND_Y - top, COLOR_MUTED);
+    ui_fill_rect(x - 1, top - 2, 5, 3, COLOR_ACCENT);
+
+    for (int row = 0; row < 4; ++row) {
+        for (int column = 0; column < 5; ++column) {
+            const uint16_t color = ((row + column) & 1) == 0 ?
+                                   COLOR_HEART : COLOR_TEXT;
+            ui_fill_rect(x + 3 + column * 4, top + row * 4, 4, 4, color);
+        }
+    }
+}
+
 static void draw_heart(int x, int y) {
     ui_fill_rect(x + 1, y, 2, 2, COLOR_HEART);
     ui_fill_rect(x + 4, y, 2, 2, COLOR_HEART);
@@ -987,6 +1038,7 @@ static void draw(void) {
             draw_object(&objects[i]);
         }
     }
+    draw_finish_flag();
     draw_picolino();
 
     ui_fill_rect(0, 0, SCREEN_WIDTH, 12, COLOR_BLACK);
@@ -994,8 +1046,11 @@ static void draw(void) {
     ui_draw_number(12, 2, current_score, COLOR_TEXT);
     draw_heart(39, 3);
     ui_draw_number(48, 2, lives, COLOR_TEXT);
-    ui_draw_text(70, 2, "ROUND", COLOR_ACCENT, 1);
-    ui_draw_number(101, 2, round_number, COLOR_TEXT);
+    ui_draw_text(64, 2, "ROUND", COLOR_ACCENT, 1);
+    ui_draw_number(95, 2, round_number, COLOR_TEXT);
+    const char *name = round_name();
+    const int name_width = (int)strlen(name) * 6;
+    ui_draw_text(SCREEN_WIDTH - name_width - 2, 2, name, COLOR_TEXT, 1);
 
     if (round_state != ROUND_ACTIVE) {
         draw_round_overlay();

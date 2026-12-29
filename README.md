@@ -44,10 +44,12 @@ Start with three lives; every 100 collected coins awards an extra life. The HUD
 shows lives, coin score, and round; the best coin score appears on the Game
 Over screen. Rounds use the same procedural patterns: 24 in each of the first
 two rounds, then four more every two rounds up to 40, with spawn gaps gradually
-shortening. Press BOOTSEL after a round or a lost life to continue; a lost life
-restarts the current round. Losing all lives ends the run. Foxes and turtles
-walk slowly across the screen. Sparse trees and flowers are scattered across
-the scrolling background. Scenery colors cycle by round through green, dusk,
+shortening. The top HUD shows the round number and right-aligned theme name,
+for example "ROUND 3 NIGHT". After the patterns, touch the moving finish flag
+to complete the round. Press BOOTSEL to continue to the next round. After a lost life,
+press BOOTSEL to restart the current round. Losing all lives ends the run.
+Foxes and turtles walk slowly across the screen. Sparse trees and flowers are
+scattered across the scrolling background. Scenery colors cycle by round through green, dusk,
 night, desert, rocky, and lava themes.
 
 ### Star Defender
