@@ -46,56 +46,61 @@ blizzards and sandstorms sweep through your run. How long can you last?
 
 ### Star Defender
 
-The ship fires automatically while you dodge enemy ships and meteors across
-three lanes. Tap to switch lanes. The red ammo bar shows up to 10 shots and
-refills when you change lanes. Collect a shield coin to absorb one collision;
-extra shield coins while shielded award 5 points. Every 100 points, a boss
-appears after the remaining enemies are cleared. Dodge its lane-targeted
-attack, then shoot while it is vulnerable. Later bosses have more health.
+Star Defender puts you in command of a starfighter that fires on its own.
+Enemy ships and meteors sweep across three lanes, and every shot counts: your
+red ammo bar only refills when you switch lanes.
 
 <img src="screenshots/star-defender.png" width="320" alt="Star Defender with shield coin and red ammo bar">
 
+Tap BOOTSEL to switch lanes and keep weaving. Grab shield coins to absorb a
+hit and earn bonus points while shielded. Clear the enemies to trigger a boss
+every 100 points, dodge its aimed attack, then strike while it is vulnerable.
+Later bosses have more health. How long can you defend the sector?
+
 ### Dino Run
 
-Jump over obstacles and keep running as the pace increases. Tap BOOTSEL to jump.
+Dino Run is pure reflex: tap BOOTSEL to jump over obstacles while the pace
+keeps increasing. One tap, one jump. How long can you keep going?
 
 <img src="screenshots/dino-run.png" width="320" alt="Dino Run example screen">
 
 ### Sky Hopper
 
-Guide the red bird through the gaps in the gates without hitting a gate, the
-ground, or the ceiling. Tap BOOTSEL to flap.
+Sky Hopper sends you flying: tap BOOTSEL to flap the red bird through the
+gaps in the gates. Mind the ground and the ceiling. Every flap counts!
 
 <img src="screenshots/sky-hopper.png" width="320" alt="Sky Hopper example screen">
 
 ### Traffic Jam
 
-Dodge cars, buses, trucks, and potholes across two lanes. Traffic gets faster
-over time; tap BOOTSEL to switch lanes.
+Traffic Jam puts you behind the wheel: dodge cars, buses, trucks and
+potholes across two lanes while the traffic gets faster and faster. Tap
+BOOTSEL to switch lanes at just the right moment.
 
 <img src="screenshots/traffic-jam.png" width="320" alt="Traffic Jam example screen">
 
 ### Blackjack
 
-Draw cards and try to beat the dealer without going over 21. Tap BOOTSEL to
-draw and hold to stand. After a hand, tap to deal again or hold to return to
-the menu.
+Blackjack brings the casino to your Pico: draw cards and beat the dealer
+without going over 21. Tap BOOTSEL to draw, hold it to stand. After each hand,
+tap to play again or hold to return to the menu.
 
 <img src="screenshots/blackjack.png" width="320" alt="Blackjack example screen">
 
 ### Snake
 
-Eat the food to grow, while avoiding the walls and your own tail. Each tap
-turns the snake clockwise.
+Snake is the classic test of nerve: eat to grow longer while dodging the
+walls and your own tail. Each tap turns the snake clockwise. One wrong move
+ends the run!
 
 <img src="screenshots/snake.png" width="320" alt="Snake example screen">
 
 ### Lunar Lander
 
-Tap BOOTSEL to fire a short thruster burst and slow the lander's descent.
-Use the BRAKE warning to help time your thrusts. Conserve fuel, account for
-the sideways drift, and land gently on the wider pad. Each safe landing starts
-a harder descent.
+Lunar Lander is a test of patience and precision: tap BOOTSEL to fire short
+thruster bursts and slow the descent. Use the BRAKE warning to time your
+thrusts, fight the sideways drift and conserve fuel. Touch down gently on the
+wider pad. Each safe landing makes the next descent harder.
 
 <img src="screenshots/lunar-lander.png" width="320" alt="Lunar Lander example screen">
 
