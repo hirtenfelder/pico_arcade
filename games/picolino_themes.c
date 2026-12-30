@@ -42,7 +42,9 @@ static const scenery_palette_t scenery_palettes[PICOLINO_THEME_COUNT] = {
         .platform = 0x4A69, .platform_top = 0x07E0,
         .tree_dark = 0x0320, .tree = 0x04A0, .tree_light = 0x07E0,
         .tree_trunk = 0x79E0,
-        .flowers = {0xF81F, 0xFFE0, COLOR_THEME_WHITE}, .lava_crack = 0
+        .flowers = {0xF81F, 0xFFE0, COLOR_THEME_WHITE}, .lava_crack = 0,
+        .crystal_edge = 0x0320, .crystal = 0x07E0,
+        .crystal_highlight = 0xAFE5
     },
     {
         .sky = 0x9356, .far_mountain = 0x49AE, .near_mountain = 0x7211,
@@ -52,7 +54,9 @@ static const scenery_palette_t scenery_palettes[PICOLINO_THEME_COUNT] = {
         .platform = 0x7A0F, .platform_top = 0xFFE0,
         .tree_dark = 0x18C7, .tree = 0x323B, .tree_light = 0x6BB2,
         .tree_trunk = 0x69EA,
-        .flowers = {0xF81F, 0xFEA0, 0xF5FA}, .lava_crack = 0
+        .flowers = {0xF81F, 0xFEA0, 0xF5FA}, .lava_crack = 0,
+        .crystal_edge = 0x416A, .crystal = 0xF81F,
+        .crystal_highlight = 0xFFE0
     },
     {
         .sky = 0x0885, .far_mountain = 0x08E9, .near_mountain = 0x116C,
@@ -62,7 +66,9 @@ static const scenery_palette_t scenery_palettes[PICOLINO_THEME_COUNT] = {
         .platform = 0x19A6, .platform_top = 0x5DDF,
         .tree_dark = 0x08C4, .tree = 0x0A0A, .tree_light = 0x1BB0,
         .tree_trunk = 0x422B,
-        .flowers = {0x6F5F, 0xFFE0, COLOR_THEME_WHITE}, .lava_crack = 0
+        .flowers = {0x6F5F, 0xFFE0, COLOR_THEME_WHITE}, .lava_crack = 0,
+        .crystal_edge = 0x08C4, .crystal = 0x5DDF,
+        .crystal_highlight = 0xFFFE
     },
     {
         .sky = 0x7DDF, .far_mountain = 0xD6FA, .near_mountain = 0xB5F5,
@@ -72,7 +78,9 @@ static const scenery_palette_t scenery_palettes[PICOLINO_THEME_COUNT] = {
         .platform = 0x5DDF, .platform_top = COLOR_THEME_WHITE,
         .tree_dark = 0x329F, .tree = 0x5DDF, .tree_light = COLOR_THEME_WHITE,
         .tree_trunk = 0x7DDF,
-        .flowers = {COLOR_THEME_WHITE, 0xD7BF, 0x7DFF}, .lava_crack = 0
+        .flowers = {COLOR_THEME_WHITE, 0xD7BF, 0x7DFF}, .lava_crack = 0,
+        .crystal_edge = 0x03B5, .crystal = 0x2DFF,
+        .crystal_highlight = COLOR_THEME_WHITE
     },
     {
         .sky = 0x125B, .far_mountain = 0x0A4F, .near_mountain = 0x03B5,
@@ -82,7 +90,9 @@ static const scenery_palette_t scenery_palettes[PICOLINO_THEME_COUNT] = {
         .platform = 0x0352, .platform_top = 0x5DFF,
         .tree_dark = 0x014A, .tree = 0x02B5, .tree_light = 0x5DFF,
         .tree_trunk = 0x8A22,
-        .flowers = {0xF81F, 0xFFE0, COLOR_THEME_WHITE}, .lava_crack = 0
+        .flowers = {0xF81F, 0xFFE0, COLOR_THEME_WHITE}, .lava_crack = 0,
+        .crystal_edge = 0x014A, .crystal = 0x2DFF,
+        .crystal_highlight = COLOR_THEME_WHITE
     },
     {
         .sky = 0xF5F0, .far_mountain = 0xBB48, .near_mountain = 0x9267,
@@ -92,7 +102,9 @@ static const scenery_palette_t scenery_palettes[PICOLINO_THEME_COUNT] = {
         .platform = 0xC4A7, .platform_top = 0xFFE0,
         .tree_dark = 0x4200, .tree = 0x73E5, .tree_light = 0xBFEA,
         .tree_trunk = 0x9A06,
-        .flowers = {0xFFE0, 0xFD20, COLOR_THEME_WHITE}, .lava_crack = 0
+        .flowers = {0xFFE0, 0xFD20, COLOR_THEME_WHITE}, .lava_crack = 0,
+        .crystal_edge = 0x9000, .crystal = 0xFD20,
+        .crystal_highlight = 0xFFE0
     },
     {
         .sky = 0x5BB0, .far_mountain = 0x3A6B, .near_mountain = 0x6B8F,
@@ -102,7 +114,9 @@ static const scenery_palette_t scenery_palettes[PICOLINO_THEME_COUNT] = {
         .platform = 0x528A, .platform_top = 0xBDF7,
         .tree_dark = 0x2104, .tree = 0x632C, .tree_light = 0x9CF3,
         .tree_trunk = 0x632C,
-        .flowers = {0xCE79, 0xF6C5, COLOR_THEME_WHITE}, .lava_crack = 0
+        .flowers = {0xCE79, 0xF6C5, COLOR_THEME_WHITE}, .lava_crack = 0,
+        .crystal_edge = 0x4200, .crystal = 0xBDF7,
+        .crystal_highlight = COLOR_THEME_WHITE
     },
     {
         .sky = 0x3082, .far_mountain = 0x1882, .near_mountain = 0x40A2,
@@ -112,7 +126,9 @@ static const scenery_palette_t scenery_palettes[PICOLINO_THEME_COUNT] = {
         .platform = 0x9000, .platform_top = 0xF800,
         .tree_dark = 0x1800, .tree = 0x5000, .tree_light = 0xF800,
         .tree_trunk = 0x5800,
-        .flowers = {0xFD20, 0xFFE0, 0xF800}, .lava_crack = 0xFD20
+        .flowers = {0xFD20, 0xFFE0, 0xF800}, .lava_crack = 0xFD20,
+        .crystal_edge = 0x7800, .crystal = 0xFD20,
+        .crystal_highlight = 0xFFE0
     }
 };
 
@@ -202,7 +218,8 @@ static void picolino_draw_ocean_bubbles(float scenery_scroll, float bubble_phase
 void picolino_draw_background_animation(float scenery_scroll,
                                         float animation_phase,
                                         int ground_y,
-                                        uint32_t round_number) {
+                                        uint32_t round_number,
+                                        float special_event_timer) {
     switch (picolino_current_theme_index(round_number)) {
     case 3u: // SNOW
         picolino_draw_snow(scenery_scroll, animation_phase, ground_y);
@@ -215,6 +232,39 @@ void picolino_draw_background_animation(float scenery_scroll,
         break;
     default:
         break;
+    }
+
+    if (special_event_timer > 0.0f) {
+        const scenery_palette_t *palette = picolino_current_scenery(round_number);
+        const float progress = 1.0f - special_event_timer / 1.2f;
+        static const int dx[] = {0, 8, 12, 8, 0, -8, -12, -8};
+        static const int dy[] = {-12, -8, 0, 8, 12, 8, 0, -8};
+        const int radius = 4 + (int)(progress * 17.0f);
+        const uint32_t theme = picolino_current_theme_index(round_number);
+        for (size_t i = 0; i < sizeof(dx) / sizeof(dx[0]); ++i) {
+            const int x = 80 + dx[i] * radius / 12;
+            const int y = 54 + dy[i] * radius / 12;
+            ui_fill_rect(x, y, 4, 2, palette->crystal_edge);
+            ui_fill_rect(x - 1, y + 2, 6, 2, palette->crystal);
+            ui_fill_rect(x, y + 1, 4, 2, palette->crystal_highlight);
+            ui_fill_rect(x + 1, y + 3, 2, 1, palette->crystal);
+        }
+    }
+}
+
+void picolino_draw_theme_collectible(int x, int y, uint32_t theme,
+                                     uint8_t variant) {
+    const scenery_palette_t *palette = &scenery_palettes[theme % PICOLINO_THEME_COUNT];
+    const uint16_t edge = palette->crystal_edge;
+    ui_fill_rect(x + 3, y, 4, 2, edge);
+    ui_fill_rect(x + 1, y + 2, 8, 2, edge);
+    ui_fill_rect(x, y + 4, 10, 2, palette->crystal);
+    ui_fill_rect(x + 2, y + 6, 6, 2, edge);
+    ui_fill_rect(x + 3, y + 8, 4, 2, edge);
+    ui_fill_rect(x + 3, y + 2, 3, 5, palette->crystal_highlight);
+    ui_fill_rect(x + 6, y + 4, 2, 3, palette->crystal);
+    if ((variant & 1u) == 0) {
+        ui_fill_rect(x + 1, y + 4, 2, 2, palette->crystal_highlight);
     }
 }
 

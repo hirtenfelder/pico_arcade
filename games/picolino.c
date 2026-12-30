@@ -60,7 +60,8 @@ typedef enum {
     OBJECT_PIT,
     OBJECT_PLATFORM,
     OBJECT_RAMP,
-    OBJECT_COIN
+    OBJECT_COIN,
+    OBJECT_THEME_COLLECTIBLE
 } object_type_t;
 
 typedef struct {
@@ -70,6 +71,7 @@ typedef struct {
     int width;
     int height;
     object_type_t type;
+    uint8_t variant;
     float defeat_timer;
     bool active;
     bool defeated;
@@ -95,8 +97,12 @@ static uint32_t best_score;
 static uint32_t coin_count;
 static uint32_t round_number;
 static uint32_t patterns_remaining;
+static uint32_t theme_collectibles_spawned;
+static uint32_t theme_collectibles_collected;
 static uint32_t extra_lives_awarded;
 static uint32_t lives;
+static float heart_pulse_timer;
+static float special_event_timer;
 static uint32_t random_state = 0x91E10DA5u;
 static uint8_t animation_frame;
 static bool grounded;
@@ -144,10 +150,18 @@ static void begin_round(void) {
     finish_flag_x = SCREEN_WIDTH + 12.0f;
     finish_flag_active = false;
     patterns_remaining = patterns_per_round();
+    theme_collectibles_spawned = 0;
+    theme_collectibles_collected = 0;
+    special_event_timer = 0;
     const float starting_speed =
         START_SPEED + (float)(round_number - 1u) * 2.0f;
     game_speed = starting_speed < MAX_SPEED ? starting_speed : MAX_SPEED;
     round_state = ROUND_ACTIVE;
+}
+
+static void award_life(void) {
+    ++lives;
+    heart_pulse_timer = 0.8f;
 }
 
 static void add_coins(uint32_t amount) {
@@ -155,7 +169,7 @@ static void add_coins(uint32_t amount) {
     current_score = coin_count;
     const uint32_t earned_lives = coin_count / EXTRA_LIFE_COIN_THRESHOLD;
     while (extra_lives_awarded < earned_lives) {
-        ++lives;
+        award_life();
         ++extra_lives_awarded;
     }
 }
@@ -189,6 +203,7 @@ static bool add_object(object_type_t type, float x, int y, int width, int height
             objects[i].width = width;
             objects[i].height = height;
             objects[i].type = type;
+            objects[i].variant = 0;
             objects[i].defeat_timer = 0;
             objects[i].active = true;
             objects[i].defeated = false;
@@ -201,6 +216,17 @@ static bool add_object(object_type_t type, float x, int y, int width, int height
                         (uint8_t)(height * rise + 0.5f);
                 }
             }
+            return true;
+        }
+    }
+    return false;
+}
+
+static bool add_theme_collectible(float x, int y, uint8_t variant) {
+    for (size_t i = 0; i < OBJECT_CAPACITY; ++i) {
+        if (!objects[i].active &&
+            add_object(OBJECT_THEME_COLLECTIBLE, x, y, 10, 10)) {
+            objects[i].variant = variant;
             return true;
         }
     }
@@ -239,6 +265,17 @@ static void add_ground_or_sky_coins(float x) {
 static void add_platform_enemy(float x, int platform_y, int platform_width) {
     const int enemy_x = (int)x + platform_width / 2 - 11;
     (void)add_object(OBJECT_CRAB, enemy_x, platform_y - 15, 22, 15);
+}
+
+static bool should_spawn_theme_collectible(void) {
+    if (theme_collectibles_spawned >= 3u) {
+        return false;
+    }
+    const uint32_t total_patterns = patterns_per_round();
+    const uint32_t patterns_done = total_patterns - patterns_remaining + 1u;
+    const uint32_t target_pattern =
+        ((theme_collectibles_spawned + 1u) * total_patterns) / 4u;
+    return patterns_done >= target_pattern;
 }
 
 static bool spawn_pattern(void) {
@@ -340,6 +377,16 @@ static bool spawn_pattern(void) {
         break;
     }
 
+    if (added && should_spawn_theme_collectible()) {
+        const bool in_sky = (next_random() & 1u) != 0;
+        const int collectible_y = in_sky ?
+            36 + (int)(next_random() % 22u) : GROUND_Y - 20;
+        if (add_theme_collectible(x + 42.0f, collectible_y,
+                                  (uint8_t)theme_collectibles_spawned)) {
+            ++theme_collectibles_spawned;
+        }
+    }
+
     const uint32_t difficulty_steps =
         round_number > 7u ? 6u : round_number - 1u;
     const float spacing_reduction = (float)difficulty_steps * 6.0f;
@@ -353,9 +400,10 @@ static void picolino_start(void) {
     snow_fall = 0;
     current_score = 0;
     coin_count = 0;
-    lives = 3;
+    lives = 2;
     round_number = 1;
     extra_lives_awarded = 0;
+    heart_pulse_timer = 0;
     animation_frame = 0;
     game_over = false;
     begin_round();
@@ -500,6 +548,18 @@ static void update(float delta_seconds, game_input_t input) {
     if (game_over) {
         return;
     }
+    if (heart_pulse_timer > 0.0f) {
+        heart_pulse_timer -= delta_seconds;
+        if (heart_pulse_timer < 0.0f) {
+            heart_pulse_timer = 0.0f;
+        }
+    }
+    if (special_event_timer > 0.0f) {
+        special_event_timer -= delta_seconds;
+        if (special_event_timer < 0.0f) {
+            special_event_timer = 0.0f;
+        }
+    }
     if (round_state != ROUND_ACTIVE) {
         if (input.pressed) {
             if (round_state == ROUND_COMPLETE && round_number < UINT32_MAX) {
@@ -642,6 +702,17 @@ static void update(float delta_seconds, game_input_t input) {
             add_coins(1);
             continue;
         }
+        if (object->type == OBJECT_THEME_COLLECTIBLE &&
+            overlaps_runner(object)) {
+            object->active = false;
+            add_coins(5);
+            ++theme_collectibles_collected;
+            if (theme_collectibles_collected == 3u) {
+                award_life();
+                special_event_timer = 1.2f;
+            }
+            continue;
+        }
         if (object->defeated) {
             continue;
         }
@@ -763,7 +834,7 @@ static void draw_background(void) {
     draw_cloud(126 - (int)(scenery_scroll * 0.09f) % 175, 27, palette->cloud);
     draw_cloud(49 - (int)(scenery_scroll * 0.05f) % 175, 51, palette->cloud);
     picolino_draw_background_animation(scenery_scroll, snow_fall, GROUND_Y,
-                                       round_number);
+                                       round_number, special_event_timer);
 
     const float tree_scroll = scenery_scroll * 0.27f;
     const int first_tree_cell = (int)(tree_scroll / 112.0f) - 1;
@@ -935,6 +1006,11 @@ static void draw_object(const object_t *object) {
                          palette->platform_top);
         }
         break;
+    case OBJECT_THEME_COLLECTIBLE:
+        picolino_draw_theme_collectible(x, object->y,
+                                        picolino_current_theme_index(round_number),
+                                        object->variant);
+        break;
     case OBJECT_COIN:
         ui_fill_rect(x + 1, object->y, object->width - 2, object->height,
                      COLOR_COIN_DARK);
@@ -1028,6 +1104,14 @@ static void draw_heart(int x, int y) {
     ui_fill_rect(x + 3, y + 5, 1, 1, COLOR_HEART);
 }
 
+static void draw_pulsing_heart(int x, int y) {
+    ui_fill_rect(x + 1, y, 3, 2, COLOR_HEART);
+    ui_fill_rect(x + 5, y, 3, 2, COLOR_HEART);
+    ui_fill_rect(x, y + 2, 9, 3, COLOR_HEART);
+    ui_fill_rect(x + 1, y + 5, 7, 2, COLOR_HEART);
+    ui_fill_rect(x + 3, y + 7, 3, 1, COLOR_HEART);
+}
+
 static void draw_coin_icon(int x, int y) {
     ui_fill_rect(x + 1, y, 5, 8, COLOR_COIN_DARK);
     ui_fill_rect(x, y + 2, 7, 4, COLOR_COIN);
@@ -1062,7 +1146,11 @@ static void draw(void) {
     ui_fill_rect(0, 0, SCREEN_WIDTH, 12, COLOR_BLACK);
     draw_coin_icon(3, 2);
     ui_draw_number(12, 2, current_score, COLOR_TEXT);
-    draw_heart(39, 3);
+    if (heart_pulse_timer > 0.25f && heart_pulse_timer < 0.7f) {
+        draw_pulsing_heart(38, 2);
+    } else {
+        draw_heart(39, 3);
+    }
     ui_draw_number(48, 2, lives, COLOR_TEXT);
     ui_draw_text(64, 2, "ROUND", COLOR_ACCENT, 1);
     ui_draw_number(95, 2, round_number, COLOR_TEXT);

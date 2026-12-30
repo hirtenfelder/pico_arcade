@@ -25,6 +25,9 @@ typedef struct {
     uint16_t tree_trunk;
     uint16_t flowers[3];
     uint16_t lava_crack;
+    uint16_t crystal_edge;
+    uint16_t crystal;
+    uint16_t crystal_highlight;
 } scenery_palette_t;
 
 const scenery_palette_t *picolino_current_scenery(uint32_t round_number);
@@ -33,7 +36,10 @@ const char *picolino_theme_name(uint32_t round_number);
 void picolino_draw_background_animation(float scenery_scroll,
                                         float animation_phase,
                                         int ground_y,
-                                        uint32_t round_number);
+                                        uint32_t round_number,
+                                        float special_event_timer);
+void picolino_draw_theme_collectible(int x, int y, uint32_t theme,
+                                     uint8_t variant);
 bool picolino_draw_theme_animal(int x, int y, uint32_t theme,
                                 uint32_t animation_frame);
 void picolino_draw_theme_enemy(int x, int y, uint32_t theme);
