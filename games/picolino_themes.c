@@ -18,9 +18,20 @@
 #define COLOR_GECKO 0x07E0
 #define COLOR_GECKO_DARK 0x0320
 #define COLOR_GECKO_LIGHT 0xAFE5
+#define COLOR_GOAT_DARK 0x4100
+#define COLOR_GOAT 0x79E0
+#define COLOR_GOAT_LIGHT 0xD6BA
+#define COLOR_SALAMANDER_DARK 0x7800
+#define COLOR_SALAMANDER 0xF800
+#define COLOR_SALAMANDER_LIGHT 0xFD20
+#define COLOR_SALAMANDER_SPOT 0xFFE0
 #define COLOR_THEME_WHITE 0xFFFF
 #define COLOR_THEME_SCARF 0xFFE0
 #define COLOR_OCEAN_BUBBLE 0xBFFF
+
+/* Test offset: 0 GREEN, 1 DUSK, 2 NIGHT, 3 SNOW,
+ * 4 OCEAN, 5 DESERT, 6 ROCKY, 7 LAVA. */
+static const uint32_t picolino_test_theme_offset = 0u;
 
 static const scenery_palette_t scenery_palettes[PICOLINO_THEME_COUNT] = {
     {
@@ -106,7 +117,8 @@ static const scenery_palette_t scenery_palettes[PICOLINO_THEME_COUNT] = {
 };
 
 uint32_t picolino_current_theme_index(uint32_t round_number) {
-    return round_number == 0 ? 0 : (round_number - 1u) % PICOLINO_THEME_COUNT;
+    return round_number == 0 ? picolino_test_theme_offset :
+           (round_number - 1u + picolino_test_theme_offset) % PICOLINO_THEME_COUNT;
 }
 
 const scenery_palette_t *picolino_current_scenery(uint32_t round_number) {
@@ -317,23 +329,40 @@ void picolino_draw_theme_enemy(int x, int y, uint32_t theme) {
         ui_fill_rect(x + 15, y + 15, 5, 2, COLOR_GECKO_DARK);
         break;
     case 6: // ROCKY: mountain goat
-        ui_fill_rect(x + 4, y + 5, 14, 9, COLOR_ENEMY_GREY);
-        ui_fill_rect(x + 15, y + 2, 6, 8, COLOR_ENEMY_WHITE);
-        ui_fill_rect(x + 16, y + 1, 2, 3, COLOR_ENEMY_GREY);
-        ui_fill_rect(x + 19, y + 1, 2, 3, COLOR_ENEMY_GREY);
-        ui_fill_rect(x + 17, y + 5, 2, 2, COLOR_BLACK);
-        ui_fill_rect(x + 6, y + 13, 3, 3, COLOR_ENEMY_BROWN);
-        ui_fill_rect(x + 14, y + 13, 3, 3, COLOR_ENEMY_BROWN);
+        ui_fill_rect(x + 4, y + 7, 14, 7, COLOR_GOAT_DARK);
+        ui_fill_rect(x + 5, y + 5, 11, 7, COLOR_GOAT);
+        ui_fill_rect(x + 6, y + 5, 7, 3, COLOR_GOAT_LIGHT);
+        ui_fill_rect(x + 1, y + 4, 6, 8, COLOR_GOAT_DARK);
+        ui_fill_rect(x + 1, y + 5, 5, 6, COLOR_GOAT_LIGHT);
+        ui_fill_rect(x, y + 8, 3, 3, COLOR_GOAT_LIGHT);
+        ui_fill_rect(x + 2, y + 6, 2, 2, COLOR_ENEMY_WHITE);
+        ui_fill_rect(x + 2, y + 6, 1, 1, COLOR_BLACK);
+        ui_fill_rect(x + 4, y + 2, 3, 4, COLOR_GOAT_DARK);
+        ui_fill_rect(x + 4, y, 2, 3, COLOR_GOAT_LIGHT);
+        ui_fill_rect(x, y + 1, 3, 4, COLOR_GOAT_DARK);
+        ui_fill_rect(x, y, 2, 3, COLOR_GOAT_LIGHT);
+        ui_fill_rect(x + 16, y + 6, 5, 3, COLOR_GOAT_DARK);
+        ui_fill_rect(x + 19, y + 5, 3, 2, COLOR_GOAT);
+        ui_fill_rect(x + 13, y + 13, 3, 4, COLOR_GOAT_DARK);
+        ui_fill_rect(x + 5, y + 13, 3, 4, COLOR_GOAT_DARK);
+        ui_fill_rect(x + 1, y + 10, 2, 4, COLOR_GOAT_DARK);
         break;
     default: // LAVA: salamander
-        ui_fill_rect(x + 4, y + 6, 14, 8, COLOR_ENEMY_RED);
-        ui_fill_rect(x + 7, y + 4, 8, 5, COLOR_ENEMY_ORANGE);
-        ui_fill_rect(x + 1, y + 8, 5, 3, COLOR_ENEMY_RED);
-        ui_fill_rect(x + 17, y + 8, 5, 3, COLOR_ENEMY_RED);
-        ui_fill_rect(x + 7, y + 13, 3, 3, COLOR_ENEMY_ORANGE);
-        ui_fill_rect(x + 14, y + 13, 3, 3, COLOR_ENEMY_ORANGE);
-        ui_fill_rect(x + 9, y + 6, 2, 2, COLOR_BLACK);
-        ui_fill_rect(x + 13, y + 6, 2, 2, COLOR_BLACK);
+        ui_fill_rect(x + 4, y + 7, 13, 7, COLOR_SALAMANDER_DARK);
+        ui_fill_rect(x + 5, y + 6, 10, 6, COLOR_SALAMANDER);
+        ui_fill_rect(x + 6, y + 6, 7, 2, COLOR_SALAMANDER_LIGHT);
+        ui_fill_rect(x, y + 4, 7, 9, COLOR_SALAMANDER_DARK);
+        ui_fill_rect(x, y + 5, 5, 7, COLOR_SALAMANDER);
+        ui_fill_rect(x, y + 8, 3, 3, COLOR_SALAMANDER_LIGHT);
+        ui_fill_rect(x + 2, y + 5, 2, 2, COLOR_SALAMANDER_SPOT);
+        ui_fill_rect(x + 2, y + 5, 1, 1, COLOR_BLACK);
+        ui_fill_rect(x + 15, y + 8, 6, 4, COLOR_SALAMANDER_DARK);
+        ui_fill_rect(x + 18, y + 9, 4, 2, COLOR_SALAMANDER);
+        ui_fill_rect(x + 13, y + 13, 3, 4, COLOR_SALAMANDER_DARK);
+        ui_fill_rect(x + 5, y + 13, 3, 4, COLOR_SALAMANDER_DARK);
+        ui_fill_rect(x + 12, y + 8, 2, 2, COLOR_SALAMANDER_SPOT);
+        ui_fill_rect(x + 8, y + 10, 2, 2, COLOR_SALAMANDER_LIGHT);
+        ui_fill_rect(x + 2, y + 13, 3, 2, COLOR_SALAMANDER_DARK);
         break;
     }
 }

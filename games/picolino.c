@@ -66,6 +66,7 @@ typedef enum {
 typedef struct {
     float x;
     int y;
+    int base_y;
     int width;
     int height;
     object_type_t type;
@@ -184,6 +185,7 @@ static bool add_object(object_type_t type, float x, int y, int width, int height
         if (!objects[i].active) {
             objects[i].x = x;
             objects[i].y = y;
+            objects[i].base_y = y;
             objects[i].width = width;
             objects[i].height = height;
             objects[i].type = type;
@@ -205,61 +207,130 @@ static bool add_object(object_type_t type, float x, int y, int width, int height
     return false;
 }
 
-static bool add_platform_pattern(float x, int y, int width, int coin_y) {
+static bool add_platform_pattern(float x, int y, int width, int coin_y,
+                                 bool with_coins) {
     if (!add_object(OBJECT_PLATFORM, x, y, width, 7)) {
         return false;
     }
-    (void)add_object(OBJECT_COIN, x + 7, coin_y, 7, 8);
-    (void)add_object(OBJECT_COIN, x + width / 2.0f - 3, coin_y - 5, 7, 8);
-    (void)add_object(OBJECT_COIN, x + width - 14, coin_y, 7, 8);
+    if (with_coins) {
+        (void)add_object(OBJECT_COIN, x + 7, coin_y, 7, 8);
+        (void)add_object(OBJECT_COIN, x + width / 2.0f - 3, coin_y - 5, 7, 8);
+        (void)add_object(OBJECT_COIN, x + width - 14, coin_y, 7, 8);
+    }
     return true;
+}
+
+static void add_coin_line(float x, int count, int y, int spacing) {
+    for (int i = 0; i < count; ++i) {
+        (void)add_object(OBJECT_COIN, x + 24.0f + i * spacing, y, 7, 8);
+    }
+}
+
+static void add_ground_or_sky_coins(float x) {
+    const int count = 1 + (int)(next_random() % 3u);
+    if ((next_random() & 1u) != 0) {
+        const int sky_y = 37 + (int)(next_random() % 20u);
+        add_coin_line(x, count, sky_y, 13);
+    } else {
+        add_coin_line(x, count, GROUND_Y - 20, 11);
+    }
+}
+
+static void add_platform_enemy(float x, int platform_y, int platform_width) {
+    const int enemy_x = (int)x + platform_width / 2 - 11;
+    (void)add_object(OBJECT_CRAB, enemy_x, platform_y - 15, 22, 15);
 }
 
 static bool spawn_pattern(void) {
     const float x = SCREEN_WIDTH + 12.0f;
-    uint32_t pattern = (next_random() >> 24) % 8u;
+    uint32_t pattern = (next_random() >> 24) % 10u;
     if (round_number >= 3u) {
-        static const uint8_t harder_patterns[10] = {
-            0, 0, 1, 1, 2, 3, 4, 5, 6, 7
+        static const uint8_t harder_patterns[12] = {
+            0, 1, 2, 3, 4, 4, 5, 6, 6, 7, 8, 9
         };
-        pattern = harder_patterns[next_random() % 10u];
+        pattern = harder_patterns[next_random() % 12u];
     }
     bool added = false;
 
     switch (pattern) {
     case 0:
         added = add_object(OBJECT_CRAB, x, GROUND_Y - 15, 22, 15);
+        if (added && (next_random() & 1u) != 0) {
+            add_ground_or_sky_coins(x);
+        }
         break;
     case 1:
         added = add_object(OBJECT_PIT, x, GROUND_Y,
                            18 + (int)(next_random() % 8u), 0);
+        if (added) {
+            add_ground_or_sky_coins(x);
+        }
         break;
     case 2:
         added = add_object(OBJECT_CRAB, x, GROUND_Y - 15, 22, 15);
+        if (added) {
+            add_ground_or_sky_coins(x);
+        }
         break;
     case 3:
         added = add_object((next_random() & 1u) != 0 ? OBJECT_FOX : OBJECT_TURTLE,
                            x, GROUND_Y - 15, 18, 15);
+        if (added) {
+            add_ground_or_sky_coins(x);
+        }
         break;
     case 4: {
         const int platform_y = 70 + (int)(next_random() % 13u);
         const int platform_width = 42 + (int)(next_random() % 20u);
+        const bool enemy_on_platform = (next_random() & 1u) != 0;
         added = add_platform_pattern(x, platform_y, platform_width,
-                                     platform_y - 15);
+                                     platform_y - 15, !enemy_on_platform);
+        if (added && enemy_on_platform) {
+            add_platform_enemy(x, platform_y, platform_width);
+        }
         break;
     }
     case 5: {
         const int platform_y = 57 + (int)(next_random() % 11u);
         const int platform_width = 34 + (int)(next_random() % 15u);
+        const bool enemy_on_platform = (next_random() & 1u) != 0;
         added = add_platform_pattern(x, platform_y, platform_width,
-                                     platform_y - 13);
+                                     platform_y - 13, !enemy_on_platform);
+        if (added && enemy_on_platform) {
+            add_platform_enemy(x, platform_y, platform_width);
+        }
         break;
     }
     case 6: {
         const int platform_y = 79 + (int)(next_random() % 9u);
         const int platform_width = 52 + (int)(next_random() % 20u);
+        const bool enemy_on_platform = (next_random() & 1u) != 0;
         added = add_platform_pattern(x, platform_y, platform_width,
-                                     platform_y - 16);
+                                     platform_y - 16, !enemy_on_platform);
+        if (added && enemy_on_platform) {
+            add_platform_enemy(x, platform_y, platform_width);
+        }
+        break;
+    }
+    case 8: {
+        const int platform_y = 63 + (int)(next_random() % 12u);
+        const int platform_width = 38 + (int)(next_random() % 18u);
+        added = add_platform_pattern(x, platform_y, platform_width,
+                                     platform_y - 14, false);
+        if (added) {
+            add_platform_enemy(x, platform_y, platform_width);
+        }
+        break;
+    }
+    case 9: {
+        const int platform_y = 80 + (int)(next_random() % 10u);
+        const int platform_width = 58 + (int)(next_random() % 18u);
+        const bool enemy_on_platform = (next_random() & 1u) != 0;
+        added = add_platform_pattern(x, platform_y, platform_width,
+                                     platform_y - 16, !enemy_on_platform);
+        if (added && enemy_on_platform) {
+            add_platform_enemy(x, platform_y, platform_width);
+        }
         break;
     }
     default:
@@ -406,9 +477,10 @@ static bool try_stomp_animal(float previous_bottom, float current_bottom) {
             continue;
         }
         const float top = animal_top(animal);
+        const float stomp_tolerance = 6.0f;
         if (runner_right > animal->x &&
             runner_left < animal->x + animal->width &&
-            pico_velocity > 0 && previous_bottom <= top &&
+            pico_velocity > 0 && previous_bottom <= top + stomp_tolerance &&
             current_bottom >= top) {
             animal->defeated = true;
             animal->defeat_timer = 0.42f;
@@ -461,7 +533,7 @@ static void update(float delta_seconds, game_input_t input) {
                                        world_speed * ANIMAL_SPEED_SCALE : world_speed;
             object->x -= object_speed * delta_seconds;
             if (object->type == OBJECT_CRAB && !object->defeated) {
-                object->y = GROUND_Y - object->height - theme_enemy_hop_offset();
+                object->y = object->base_y - theme_enemy_hop_offset();
             }
             if (object->defeated) {
                 object->defeat_timer -= delta_seconds;
