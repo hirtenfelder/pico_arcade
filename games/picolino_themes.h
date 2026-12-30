@@ -34,6 +34,9 @@ typedef struct {
 
 const scenery_palette_t *picolino_current_scenery(uint32_t round_number);
 uint32_t picolino_current_theme_index(uint32_t round_number);
+void picolino_set_start_theme(uint32_t theme);
+const scenery_palette_t *picolino_theme_scenery(uint32_t theme);
+const char *picolino_theme_name_at(uint32_t theme);
 const char *picolino_theme_name(uint32_t round_number);
 void picolino_draw_background_animation(float scenery_scroll,
                                         float animation_phase,

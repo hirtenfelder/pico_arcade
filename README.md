@@ -31,33 +31,18 @@ to retry or hold BOOTSEL to return to the menu.
 
 ### Picolino
 
-Help Picolino run through a colorful side-scrolling world. Tap BOOTSEL for a
-short jump or hold it for a higher jump. Avoid the theme-specific ground enemy,
-foxes, turtles, and pits;
-collect coins on the more frequent floating platforms.
+Help Picolino run through a colorful side-scrolling world. Eight themed realms
+await: green meadows, dusky skies, snowy peaks, bubbling oceans, desert dunes,
+rocky cliffs and glowing lava, each with its own ground enemy and weather.
+Choose your favorite theme in the start menu (tap to browse, hold to start)
+and begin at round 1!
 
 <img src="screenshots/picolino.png" width="320" alt="Picolino example screen">
 
-On hills, Picolino runs a little slower uphill and faster downhill. The score counts
-coins only: collecting one adds a coin, and stomping a fox or turtle awards
-three. Touching a crab or hitting a fox or turtle from the side ends the run.
-Start with three lives; every 100 collected coins awards an extra life. The HUD
-shows lives, coin score, and round; the best coin score appears on the Game
-Over screen. Rounds use the same procedural patterns: 24 in each of the first
-two rounds, then four more every two rounds up to 40, with spawn gaps gradually
-shortening. The running speed stays constant; later rounds become harder through
-denser patterns and more frequent crabs and pits. The top HUD shows the round
-number and right-aligned theme name,
-for example "ROUND 3 NIGHT". After the patterns, touch the moving finish flag
-to complete the round. Press BOOTSEL to continue to the next round. After a lost life,
-press BOOTSEL to restart the current round. Losing all lives ends the run.
-Foxes and turtles walk slowly across the screen. Sparse trees and flowers are
-scattered across the scrolling background. Each theme has its own ground enemy:
-crab in green, raccoon at dusk, owl at night, penguin in snow, octopus in ocean,
-scorpion in desert, mountain goat in rocky, and salamander in lava. Scenery colors
-cycle by round through green, dusk, night, snow, ocean, desert, rocky, and lava
-themes. The snow theme uses a white-and-blue landscape with falling snow, ocean
-has rising bubbles, and lava has a red-and-orange fire rain.
+Tap BOOTSEL for a short jump or hold it for a higher one. Grab coins, stomp
+foxes and turtles for bonus points, and dodge pits and theme enemies. Every
+100 coins awards an extra life, and special weather events such as rain,
+blizzards and sandstorms sweep through your run. How long can you last?
 
 ### Star Defender
 

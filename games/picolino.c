@@ -75,6 +75,9 @@ typedef struct {
     float defeat_timer;
     bool active;
     bool defeated;
+    float vy;
+    float fall_y;
+    bool falling;
     uint8_t ramp_surface[RAMP_MAX_WIDTH + 1];
 } object_t;
 
@@ -85,6 +88,7 @@ typedef enum {
 } round_state_t;
 
 static object_t objects[OBJECT_CAPACITY];
+static uint32_t enemy_spawn_counts[3];
 static float pico_y;
 static float pico_velocity;
 static float jump_hold_elapsed;
@@ -114,6 +118,9 @@ static bool game_over;
 static bool finish_flag_active;
 static float finish_flag_x;
 static round_state_t round_state;
+static bool start_menu_active;
+static uint32_t menu_theme_index;
+static uint32_t start_theme_index;
 
 static int pixel_round(float position) {
     return position >= 0.0f ? (int)(position + 0.5f) : (int)(position - 0.5f);
@@ -126,7 +133,16 @@ static int theme_enemy_hop_offset(void) {
 
 static uint32_t next_random(void) {
     random_state = random_state * 1664525u + 1013904223u;
-    return random_state;
+    /* The LCG's low bits are highly periodic (bit 0 just alternates), which
+     * made decisions like fox versus turtle deterministic. Mix the bits with
+     * the same finalizer as scenery_hash() before returning. */
+    uint32_t value = random_state;
+    value ^= value >> 16;
+    value *= 0x7feb352du;
+    value ^= value >> 15;
+    value *= 0x846ca68bu;
+    value ^= value >> 16;
+    return value;
 }
 
 static uint32_t patterns_per_round(void) {
@@ -142,6 +158,7 @@ static uint32_t patterns_per_round(void) {
 
 static void begin_round(void) {
     memset(objects, 0, sizeof(objects));
+    memset(enemy_spawn_counts, 0, sizeof(enemy_spawn_counts));
     pico_y = GROUND_Y - RUNNER_HEIGHT;
     pico_velocity = 0;
     jump_hold_elapsed = 0;
@@ -211,6 +228,9 @@ static bool add_object(object_type_t type, float x, int y, int width, int height
             objects[i].defeat_timer = 0;
             objects[i].active = true;
             objects[i].defeated = false;
+            objects[i].vy = 0.0f;
+            objects[i].fall_y = (float)y;
+            objects[i].falling = false;
             if (type == OBJECT_RAMP) {
                 for (int column = 0; column <= width; ++column) {
                     const float progress = (float)column / (float)width;
@@ -266,9 +286,50 @@ static void add_ground_or_sky_coins(float x) {
     }
 }
 
+static object_type_t next_enemy_type(void) {
+    /* Spawn the type that has appeared least often this round, so theme
+     * enemy, fox, and turtle stay balanced within one of each other. */
+    uint32_t minimum = enemy_spawn_counts[0];
+    for (uint32_t type = 1; type < 3; ++type) {
+        if (enemy_spawn_counts[type] < minimum) {
+            minimum = enemy_spawn_counts[type];
+        }
+    }
+    uint32_t candidates[3];
+    uint32_t candidate_count = 0;
+    for (uint32_t type = 0; type < 3; ++type) {
+        if (enemy_spawn_counts[type] == minimum) {
+            candidates[candidate_count++] = type;
+        }
+    }
+    return (object_type_t)candidates[next_random() % candidate_count];
+}
+
+static int enemy_width(object_type_t type) {
+    return type == OBJECT_CRAB ? 22 : 18;
+}
+
+static bool add_ground_enemy(float x) {
+    const object_type_t type = next_enemy_type();
+    const bool added =
+        add_object(type, x, GROUND_Y - 15, enemy_width(type), 15);
+    if (added) {
+        ++enemy_spawn_counts[type];
+    }
+    return added;
+}
+
 static void add_platform_enemy(float x, int platform_y, int platform_width) {
-    const int enemy_x = (int)x + platform_width / 2 - 11;
-    (void)add_object(OBJECT_CRAB, enemy_x, platform_y - 15, 22, 15);
+    const object_type_t type = next_enemy_type();
+    const int width = enemy_width(type);
+    /* Hopping theme enemies stay in the platform center; foxes and turtles
+     * start at the right end and walk across before dropping off. */
+    const int enemy_x = type == OBJECT_CRAB ?
+        (int)x + platform_width / 2 - width / 2 :
+        (int)x + platform_width - width;
+    if (add_object(type, enemy_x, platform_y - 15, width, 15)) {
+        ++enemy_spawn_counts[type];
+    }
 }
 
 static int theme_collectible_y(float x, int initial_y) {
@@ -311,7 +372,7 @@ static bool spawn_pattern(void) {
 
     switch (pattern) {
     case 0:
-        added = add_object(OBJECT_CRAB, x, GROUND_Y - 15, 22, 15);
+        added = add_ground_enemy(x);
         if (added && (next_random() & 1u) != 0) {
             add_ground_or_sky_coins(x);
         }
@@ -324,14 +385,13 @@ static bool spawn_pattern(void) {
         }
         break;
     case 2:
-        added = add_object(OBJECT_CRAB, x, GROUND_Y - 15, 22, 15);
+        added = add_ground_enemy(x);
         if (added) {
             add_ground_or_sky_coins(x);
         }
         break;
     case 3:
-        added = add_object((next_random() & 1u) != 0 ? OBJECT_FOX : OBJECT_TURTLE,
-                           x, GROUND_Y - 15, 18, 15);
+        added = add_ground_enemy(x);
         if (added) {
             add_ground_or_sky_coins(x);
         }
@@ -422,12 +482,13 @@ static void picolino_start(void) {
     current_score = 0;
     coin_count = 0;
     lives = 2;
+    menu_theme_index = start_theme_index;
     round_number = 1;
+    start_menu_active = true;
     extra_lives_awarded = 0;
     heart_pulse_timer = 0;
     animation_frame = 0;
     game_over = false;
-    begin_round();
 }
 
 static bool pit_overlaps(float left, float right) {
@@ -565,7 +626,76 @@ static bool try_stomp_animal(float previous_bottom, float current_bottom) {
     return false;
 }
 
+static void update_animal_vertical(object_t *animal, float delta_seconds) {
+    if (!animal->falling) {
+        const float feet_y = animal->y + animal->height;
+        if (feet_y >= GROUND_Y) {
+            return; /* Ground animals keep walking. */
+        }
+        const float center_x = animal->x + animal->width / 2.0f;
+        bool supported = false;
+        for (size_t i = 0; i < OBJECT_CAPACITY; ++i) {
+            const object_t *platform = &objects[i];
+            if (platform->active && platform->type == OBJECT_PLATFORM &&
+                platform->y >= feet_y - 1 && platform->y <= feet_y + 1 &&
+                center_x >= platform->x &&
+                center_x <= platform->x + platform->width) {
+                supported = true;
+                break;
+            }
+        }
+        if (!supported) {
+            animal->falling = true;
+            animal->vy = 0.0f;
+            animal->fall_y = (float)animal->y;
+        }
+        return;
+    }
+
+    const float previous_feet = animal->fall_y + animal->height;
+    animal->vy += GRAVITY * delta_seconds;
+    animal->fall_y += animal->vy * delta_seconds;
+    const float center_x = animal->x + animal->width / 2.0f;
+    const float new_feet = animal->fall_y + animal->height;
+
+    float land_y = -1.0f;
+    for (size_t i = 0; i < OBJECT_CAPACITY; ++i) {
+        const object_t *platform = &objects[i];
+        if (platform->active && platform->type == OBJECT_PLATFORM &&
+            center_x >= platform->x &&
+            center_x <= platform->x + platform->width &&
+            platform->y >= previous_feet - 1 && platform->y <= new_feet &&
+            (land_y < 0.0f || platform->y < land_y)) {
+            land_y = (float)platform->y;
+        }
+    }
+    const float ground_y = ground_level_at(center_x);
+    if (land_y < 0.0f && new_feet >= ground_y) {
+        land_y = ground_y;
+    }
+    if (land_y >= 0.0f) {
+        animal->y = (int)(land_y - animal->height);
+        animal->fall_y = (float)animal->y;
+        animal->vy = 0.0f;
+        animal->falling = false;
+    } else {
+        animal->y = (int)animal->fall_y;
+    }
+}
+
 static void update(float delta_seconds, game_input_t input) {
+    if (start_menu_active) {
+        if (input.tap) {
+            menu_theme_index = (menu_theme_index + 1u) % PICOLINO_THEME_COUNT;
+        } else if (input.long_press) {
+            start_theme_index = menu_theme_index;
+            picolino_set_start_theme(menu_theme_index);
+            round_number = 1;
+            start_menu_active = false;
+            begin_round();
+        }
+        return;
+    }
     if (game_over) {
         return;
     }
@@ -619,6 +749,9 @@ static void update(float delta_seconds, game_input_t input) {
             const float object_speed = is_animal ?
                                        world_speed * ANIMAL_SPEED_SCALE : world_speed;
             object->x -= object_speed * delta_seconds;
+            if (is_animal && !object->defeated) {
+                update_animal_vertical(object, delta_seconds);
+            }
             if (object->type == OBJECT_CRAB && !object->defeated) {
                 object->y = object->base_y - theme_enemy_hop_offset();
             }
@@ -1164,7 +1297,33 @@ static void draw_round_overlay(void) {
     }
 }
 
+static void draw_start_menu(void) {
+    ui_clear_screen(picolino_theme_scenery(menu_theme_index)->sky);
+    ui_fill_rect(6, 6, 148, 116, COLOR_ACCENT);
+    ui_fill_rect(8, 8, 144, 112, COLOR_BLACK);
+    ui_draw_text(33, 12, "PICOLINO", COLOR_ACCENT, 2);
+    ui_draw_text(47, 30, "START THEME", COLOR_MUTED, 1);
+
+    for (uint32_t theme = 0; theme < PICOLINO_THEME_COUNT; ++theme) {
+        const int x = 24 + (int)(theme & 1u) * 68;
+        const int y = 44 + (int)(theme / 2u) * 11;
+        const bool selected = theme == menu_theme_index;
+        if (selected) {
+            ui_fill_rect(x - 6, y - 2, 62, 11, COLOR_ROUND_PANEL);
+        }
+        ui_draw_text(x, y, picolino_theme_name_at(theme),
+                     selected ? COLOR_ACCENT : COLOR_TEXT, 1);
+    }
+
+    ui_draw_text(38, 94, "TAP NEXT THEME", COLOR_TEXT, 1);
+    ui_draw_text(41, 106, "HOLD TO START", COLOR_ACCENT, 1);
+}
+
 static void draw(void) {
+    if (start_menu_active) {
+        draw_start_menu();
+        return;
+    }
     draw_background();
     for (size_t i = 0; i < OBJECT_CAPACITY; ++i) {
         if (objects[i].active && objects[i].type != OBJECT_PIT &&
@@ -1185,7 +1344,7 @@ static void draw(void) {
     } else {
         draw_heart(39, 3);
     }
-    ui_draw_number(48, 2, lives, COLOR_TEXT);
+    ui_draw_number(49, 2, lives, COLOR_TEXT);
     ui_draw_text(64, 2, "ROUND", COLOR_ACCENT, 1);
     ui_draw_number(95, 2, round_number, COLOR_TEXT);
     const char *name = picolino_theme_name(round_number);

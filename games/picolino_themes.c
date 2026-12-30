@@ -33,6 +33,13 @@
  * 4 OCEAN, 5 DESERT, 6 ROCKY, 7 LAVA. */
 static const uint32_t picolino_test_theme_offset = 0u;
 
+/* Theme of round 1; later rounds continue from it cyclically. */
+static uint32_t picolino_start_theme = 0u;
+
+void picolino_set_start_theme(uint32_t theme) {
+    picolino_start_theme = theme % PICOLINO_THEME_COUNT;
+}
+
 static const scenery_palette_t scenery_palettes[PICOLINO_THEME_COUNT] = {
     {
         .sky = 0x2D7F, .far_mountain = 0x1D5A, .near_mountain = 0x2678,
@@ -133,19 +140,28 @@ static const scenery_palette_t scenery_palettes[PICOLINO_THEME_COUNT] = {
 };
 
 uint32_t picolino_current_theme_index(uint32_t round_number) {
-    return round_number == 0 ? picolino_test_theme_offset :
-           (round_number - 1u + picolino_test_theme_offset) % PICOLINO_THEME_COUNT;
+    const uint32_t offset = picolino_start_theme + picolino_test_theme_offset;
+    return round_number == 0 ? offset % PICOLINO_THEME_COUNT :
+           (round_number - 1u + offset) % PICOLINO_THEME_COUNT;
+}
+
+const scenery_palette_t *picolino_theme_scenery(uint32_t theme) {
+    return &scenery_palettes[theme % PICOLINO_THEME_COUNT];
 }
 
 const scenery_palette_t *picolino_current_scenery(uint32_t round_number) {
-    return &scenery_palettes[picolino_current_theme_index(round_number)];
+    return picolino_theme_scenery(picolino_current_theme_index(round_number));
 }
 
-const char *picolino_theme_name(uint32_t round_number) {
+const char *picolino_theme_name_at(uint32_t theme) {
     static const char *const names[PICOLINO_THEME_COUNT] = {
         "GREEN", "DUSK", "NIGHT", "SNOW", "OCEAN", "DESERT", "ROCKY", "LAVA"
     };
-    return names[picolino_current_theme_index(round_number)];
+    return names[theme % PICOLINO_THEME_COUNT];
+}
+
+const char *picolino_theme_name(uint32_t round_number) {
+    return picolino_theme_name_at(picolino_current_theme_index(round_number));
 }
 
 static void picolino_draw_snow(float scenery_scroll, float snow_fall, int ground_y) {
@@ -235,6 +251,19 @@ void picolino_draw_background_animation(float scenery_scroll,
 
 }
 
+static uint16_t picolino_darken_color(uint16_t color) {
+    const uint16_t red = (color >> 11) & 0x1Fu;
+    const uint16_t green = (color >> 5) & 0x3Fu;
+    const uint16_t blue = color & 0x1Fu;
+    return (uint16_t)(((red >> 1) << 11) | ((green >> 1) << 5) | (blue >> 1));
+}
+
+static void picolino_draw_storm_cloud(int x, int y, uint16_t color) {
+    ui_fill_rect(x + 5, y, 13, 4, color);
+    ui_fill_rect(x + 2, y + 3, 21, 4, color);
+    ui_fill_rect(x, y + 5, 26, 3, picolino_darken_color(color));
+}
+
 void picolino_draw_special_event_overlay(float special_event_timer,
                                          uint32_t round_number) {
     if (special_event_timer <= 0.0f) {
@@ -263,6 +292,15 @@ void picolino_draw_special_event_overlay(float special_event_timer,
         {61, 70}, {72, 24}, {84, 91}, {96, 50}, {108, 14}, {119, 75},
         {131, 38}, {143, 101}, {155, 63}, {28, 111}, {68, 8}, {136, 8}
     };
+
+    if (theme == 0u || theme == 3u) {
+        /* Rain and blizzard clouds along the top of the playfield. */
+        for (size_t i = 0; i < 5u; ++i) {
+            const int span = SCREEN_WIDTH + 30;
+            const int x = ((int)i * 36 - 10 + phase / 2 + span) % span - 15;
+            picolino_draw_storm_cloud(x, 15 + (int)(i % 2u) * 8, palette->cloud);
+        }
+    }
 
     const size_t max_particles = sizeof(particles) / sizeof(particles[0]);
     const size_t particle_count = 4u +
@@ -444,22 +482,24 @@ void picolino_draw_theme_enemy(int x, int y, uint32_t theme) {
         ui_fill_rect(x + 11, y + 12, 3, 4, COLOR_ENEMY_BLUE);
         ui_fill_rect(x + 15, y + 11, 4, 3, COLOR_ENEMY_BLUE);
         break;
-    case 5: // DESERT: gecko
+    case 5: { // DESERT: gecko, mirrored around the 22-pixel enemy width
+              // so its head faces left toward Picolino
         ui_fill_rect(x + 5, y + 8, 12, 6, COLOR_GECKO_DARK);
-        ui_fill_rect(x + 7, y + 7, 10, 5, COLOR_GECKO);
-        ui_fill_rect(x + 9, y + 6, 7, 3, COLOR_GECKO_LIGHT);
-        ui_fill_rect(x + 15, y + 4, 6, 7, COLOR_GECKO_DARK);
-        ui_fill_rect(x + 16, y + 5, 5, 5, COLOR_GECKO);
-        ui_fill_rect(x + 19, y + 7, 2, 2, COLOR_GECKO_LIGHT);
-        ui_fill_rect(x + 18, y + 5, 2, 2, COLOR_ENEMY_WHITE);
-        ui_fill_rect(x + 19, y + 5, 1, 1, COLOR_BLACK);
-        ui_fill_rect(x + 1, y + 9, 6, 3, COLOR_GECKO_DARK);
-        ui_fill_rect(x + 2, y + 10, 5, 1, COLOR_GECKO_LIGHT);
-        ui_fill_rect(x + 6, y + 12, 3, 4, COLOR_GECKO_DARK);
-        ui_fill_rect(x + 3, y + 15, 5, 2, COLOR_GECKO_DARK);
-        ui_fill_rect(x + 14, y + 12, 3, 4, COLOR_GECKO_DARK);
-        ui_fill_rect(x + 15, y + 15, 5, 2, COLOR_GECKO_DARK);
+        ui_fill_rect(x + 5, y + 7, 10, 5, COLOR_GECKO);
+        ui_fill_rect(x + 6, y + 6, 7, 3, COLOR_GECKO_LIGHT);
+        ui_fill_rect(x + 1, y + 4, 6, 7, COLOR_GECKO_DARK);
+        ui_fill_rect(x + 1, y + 5, 5, 5, COLOR_GECKO);
+        ui_fill_rect(x + 1, y + 7, 2, 2, COLOR_GECKO_LIGHT);
+        ui_fill_rect(x + 2, y + 5, 2, 2, COLOR_ENEMY_WHITE);
+        ui_fill_rect(x + 2, y + 5, 1, 1, COLOR_BLACK);
+        ui_fill_rect(x + 15, y + 9, 6, 3, COLOR_GECKO_DARK);
+        ui_fill_rect(x + 15, y + 10, 5, 1, COLOR_GECKO_LIGHT);
+        ui_fill_rect(x + 13, y + 12, 3, 4, COLOR_GECKO_DARK);
+        ui_fill_rect(x + 14, y + 15, 5, 2, COLOR_GECKO_DARK);
+        ui_fill_rect(x + 5, y + 12, 3, 4, COLOR_GECKO_DARK);
+        ui_fill_rect(x + 2, y + 15, 5, 2, COLOR_GECKO_DARK);
         break;
+    }
     case 6: // ROCKY: mountain goat
         ui_fill_rect(x + 4, y + 7, 14, 7, COLOR_GOAT_DARK);
         ui_fill_rect(x + 5, y + 5, 11, 7, COLOR_GOAT);

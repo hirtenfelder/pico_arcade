@@ -59,4 +59,11 @@ the panel output.
   the scrolling speed in later rounds, because the 160x128 pixel display makes
   faster movement visibly wobble.
 - Increase later-round difficulty through denser patterns, shorter spawn gaps,
-  and a higher frequency of crabs and pits instead of increasing world speed.
+  and a higher frequency of enemies and pits instead of increasing world speed.
+- Ground and platform enemies are balanced across the theme enemy, fox, and
+  turtle: `enemy_spawn_counts` in `games/picolino.c` keeps their per-round
+  counts within one of each other. Foxes and turtles walk at 1.2x speed
+  everywhere; on platforms they start at the right end, walk across it and
+  fall with gravity at the left edge, landing on lower platforms or the
+  ground. Hopping theme enemies (crab type) start in the platform center and
+  keep platform speed (`update_animal_vertical`, `add_platform_enemy`).
