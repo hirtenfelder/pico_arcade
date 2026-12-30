@@ -50,8 +50,6 @@
 #define COLOR_PICO_FACE 0xFDB6
 #define COLOR_PICO_SCARF 0xFFE0
 #define COLOR_PICO_BOOTS 0x7800
-#define COLOR_PICO_PACK 0xA145
-#define COLOR_PICO_PACK_DARK 0x5184
 
 typedef enum {
     OBJECT_CRAB,
@@ -1190,6 +1188,22 @@ static void draw_object(const object_t *object) {
     }
 }
 
+static void draw_picolino_leg(int x, int y, int thigh_dx, int boot_dx,
+                              int lift) {
+    ui_fill_rect(x + thigh_dx, y + 21, 5, 4, COLOR_PICO_BODY_DARK);
+    if (lift == 0) {
+        /* Flat foot: ankle, boot and light sole on the ground. */
+        ui_fill_rect(x + boot_dx + 1, y + 22, 3, 2, COLOR_PICO_BOOTS);
+        ui_fill_rect(x + boot_dx, y + 24, 6, 2, COLOR_PICO_BOOTS);
+        ui_fill_rect(x + boot_dx, y + 26, 6, 1, COLOR_PICO_CAP_LIGHT);
+    } else {
+        /* Lifted foot: raised, narrower and with the toe pointing down. */
+        ui_fill_rect(x + boot_dx + 1, y + 20, 3, 2, COLOR_PICO_BOOTS);
+        ui_fill_rect(x + boot_dx + 1, y + 22, 4, 2, COLOR_PICO_BOOTS);
+        ui_fill_rect(x + boot_dx + 1, y + 24, 4, 1, COLOR_PICO_CAP_LIGHT);
+    }
+}
+
 static void draw_picolino_at(int x, int y, bool show_shadow) {
     if (show_shadow && !grounded) {
         const int shadow_width = pico_y < GROUND_Y - RUNNER_HEIGHT - 30 ? 9 : 18;
@@ -1198,24 +1212,34 @@ static void draw_picolino_at(int x, int y, bool show_shadow) {
                      picolino_current_scenery(round_number)->ground_soil);
     }
 
-    ui_fill_rect(x + 1, y + 11, 7, 10, COLOR_PICO_PACK_DARK);
-    ui_fill_rect(x + 2, y + 12, 5, 7, COLOR_PICO_PACK);
-    ui_fill_rect(x + 3, y + 14, 3, 1, COLOR_PICO_BODY_LIGHT);
+    const uint8_t run_frame = (animation_frame / 4u) & 3u;
 
     ui_fill_rect(x + 6, y + 10, 13, 13, COLOR_PICO_BODY_DARK);
     ui_fill_rect(x + 7, y + 11, 11, 11, COLOR_PICO_BODY);
     ui_fill_rect(x + 8, y + 13, 2, 5, COLOR_PICO_BODY_LIGHT);
+    ui_fill_rect(x + 7, y + 17, 11, 1, COLOR_PICO_BODY_DARK);
+    ui_fill_rect(x + 11, y + 17, 2, 1, COLOR_PICO_SCARF);
     ui_fill_rect(x + 12, y + 19, 6, 2, COLOR_PICO_SCARF);
-    ui_fill_rect(x + 4, y + 12, 5, 8, COLOR_PICO_BODY_DARK);
-    ui_fill_rect(x + 5, y + 13, 3, 5, COLOR_PICO_BODY_LIGHT);
-    ui_fill_rect(x + 18, y + 12, 3, 8, COLOR_PICO_BODY_DARK);
-    ui_fill_rect(x + 18, y + 14, 2, 4, COLOR_PICO_BODY_LIGHT);
+    if (grounded) {
+        ui_fill_rect(x + 4, y + 12, 5, 8, COLOR_PICO_BODY_DARK);
+        ui_fill_rect(x + 5, y + 13, 3, 5, COLOR_PICO_BODY_LIGHT);
+        ui_fill_rect(x + 18, y + 12, 3, 8, COLOR_PICO_BODY_DARK);
+        ui_fill_rect(x + 18, y + 14, 2, 4, COLOR_PICO_BODY_LIGHT);
+    } else {
+        /* Arms stretched out sideways for balance while jumping. */
+        ui_fill_rect(x + 1, y + 12, 5, 3, COLOR_PICO_BODY_DARK);
+        ui_fill_rect(x + 2, y + 13, 3, 1, COLOR_PICO_BODY_LIGHT);
+        ui_fill_rect(x + 18, y + 12, 5, 3, COLOR_PICO_BODY_DARK);
+        ui_fill_rect(x + 19, y + 13, 3, 1, COLOR_PICO_BODY_LIGHT);
+    }
 
     ui_fill_rect(x + 6, y + 2, 13, 10, COLOR_PICO_BODY_DARK);
     ui_fill_rect(x + 8, y + 4, 10, 7, COLOR_PICO_FACE);
+    ui_fill_rect(x + 11, y, 3, 1, COLOR_PICO_CAP_LIGHT);
     ui_fill_rect(x + 4, y + 1, 16, 5, COLOR_PICO_BODY_DARK);
     ui_fill_rect(x + 7, y + 1, 11, 3, COLOR_PICO_CAP);
     ui_fill_rect(x + 5, y + 5, 16, 2, COLOR_PICO_CAP_LIGHT);
+    ui_fill_rect(x + 17, y + 7, 4, 1, COLOR_PICO_CAP);
     ui_fill_rect(x + 13, y + 7, 2, 2, COLOR_TEXT);
     ui_fill_rect(x + 14, y + 7, 1, 2, COLOR_BLACK);
     ui_fill_rect(x + 17, y + 9, 2, 2, COLOR_PICO_FACE);
@@ -1224,16 +1248,20 @@ static void draw_picolino_at(int x, int y, bool show_shadow) {
     ui_fill_rect(x + 2, y + 11, 7, 3, COLOR_PICO_SCARF);
     ui_fill_rect(x + 3, y + 13, 4, 2, COLOR_PICO_FACE);
 
-    if (grounded && (animation_frame & 1u) != 0) {
-        ui_fill_rect(x + 7, y + 21, 5, 4, COLOR_PICO_BODY_DARK);
-        ui_fill_rect(x + 5, y + 24, 7, 3, COLOR_PICO_BOOTS);
-        ui_fill_rect(x + 14, y + 21, 5, 3, COLOR_PICO_BODY_DARK);
-        ui_fill_rect(x + 15, y + 23, 6, 3, COLOR_PICO_BOOTS);
+    if (grounded) {
+        /* Four-frame run cycle with knee bend and boot soles. */
+        static const int8_t boot_dx[4][2] = {
+            {3, 15}, {6, 14}, {8, 11}, {7, 14}
+        };
+        static const uint8_t lift[4][2] = {
+            {0, 0}, {0, 2}, {0, 0}, {2, 0}
+        };
+        draw_picolino_leg(x, y, 7, boot_dx[run_frame][0], lift[run_frame][0]);
+        draw_picolino_leg(x, y, 14, boot_dx[run_frame][1], lift[run_frame][1]);
     } else {
-        ui_fill_rect(x + 7, y + 21, 5, 4, COLOR_PICO_BODY_DARK);
-        ui_fill_rect(x + 6, y + 24, 6, 3, COLOR_PICO_BOOTS);
-        ui_fill_rect(x + 14, y + 21, 5, 4, COLOR_PICO_BODY_DARK);
-        ui_fill_rect(x + 14, y + 24, 6, 3, COLOR_PICO_BOOTS);
+        /* Airborne: knees bent, feet tucked up behind. */
+        draw_picolino_leg(x, y, 7, 4, 2);
+        draw_picolino_leg(x, y, 14, 12, 2);
     }
 }
 
