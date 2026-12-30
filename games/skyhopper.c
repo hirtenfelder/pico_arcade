@@ -6,6 +6,8 @@
 #define BIRD_X 34
 #define BIRD_WIDTH 18
 #define BIRD_HEIGHT 14
+#define START_SPEED 37.5f
+#define SPEED_ACCELERATION 0.36f
 #define GROUND_Y 118
 #define GATE_WIDTH 18
 #define GAP_HEIGHT 54
@@ -47,7 +49,7 @@ static void skyhopper_start(void) {
     bird_y = 55;
     bird_velocity = 0;
     gate_spawn_distance = 95;
-    game_speed = 1.25f;
+    game_speed = START_SPEED;
     scenery_scroll = 0;
     cloud_scroll = 0;
     current_score = 0;
@@ -78,10 +80,11 @@ static void update(float delta_seconds, game_input_t input) {
     }
     bird_velocity += 180.0f * delta_seconds;
     bird_y += bird_velocity * delta_seconds;
-    game_speed += 0.012f * delta_seconds;
-    scenery_scroll += game_speed;
-    cloud_scroll += game_speed * 0.28f;
-    gate_spawn_distance -= game_speed;
+    game_speed += SPEED_ACCELERATION * delta_seconds;
+    const float distance = game_speed * delta_seconds;
+    scenery_scroll += distance;
+    cloud_scroll += distance * 0.28f;
+    gate_spawn_distance -= distance;
     if (gate_spawn_distance <= 0) {
         spawn_gate();
     }
@@ -102,7 +105,7 @@ static void update(float delta_seconds, game_input_t input) {
             continue;
         }
 
-        gate->x -= game_speed;
+        gate->x -= distance;
         const int gate_x = (int)gate->x;
         const int gap_top = gate->gap_center - GAP_HEIGHT / 2;
         const int gap_bottom = gate->gap_center + GAP_HEIGHT / 2;

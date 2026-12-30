@@ -7,6 +7,10 @@
 #define DINO_X 22
 #define DINO_WIDTH 20
 #define DINO_HEIGHT 22
+#define START_SPEED 50.0f
+#define SPEED_ACCELERATION 1.5f
+#define MAX_SPEED 85.0f
+#define SCORE_PER_PIXEL 0.2f
 #define COLOR_DINO_BELLY 0xD69A
 #define COLOR_CLOUD 0xEFFF
 #define COLOR_SUN 0xFFE0
@@ -47,8 +51,8 @@ static void dino_start(void) {
     memset(obstacles, 0, sizeof(obstacles));
     dino_y = GROUND_Y - DINO_HEIGHT;
     dino_velocity = 0;
-    game_speed = 1.7f;
-    spawn_distance = 88;
+    game_speed = START_SPEED;
+    spawn_distance = 64;
     score_progress = 0;
     scenery_scroll = 0;
     cloud_scroll = 0;
@@ -96,12 +100,16 @@ static void update(float delta_seconds, game_input_t input) {
         dino_velocity = 0;
     }
 
-    game_speed += 0.055f * delta_seconds;
-    score_progress += game_speed * delta_seconds * 10.0f;
+    game_speed += SPEED_ACCELERATION * delta_seconds;
+    if (game_speed > MAX_SPEED) {
+        game_speed = MAX_SPEED;
+    }
+    const float distance = game_speed * delta_seconds;
+    score_progress += distance * SCORE_PER_PIXEL;
     current_score = (uint32_t)score_progress;
-    scenery_scroll += game_speed;
-    cloud_scroll += game_speed * 0.28f;
-    spawn_distance -= game_speed;
+    scenery_scroll += distance;
+    cloud_scroll += distance * 0.28f;
+    spawn_distance -= distance;
     if (spawn_distance <= 0) {
         spawn_obstacle();
     }
@@ -111,7 +119,7 @@ static void update(float delta_seconds, game_input_t input) {
         if (!obstacle->active) {
             continue;
         }
-        obstacle->x -= game_speed;
+        obstacle->x -= distance;
         if (obstacle->x < -obstacle->width) {
             obstacle->active = false;
         } else if (collision_with(obstacle, (int)dino_y)) {

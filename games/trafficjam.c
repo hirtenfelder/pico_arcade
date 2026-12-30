@@ -10,6 +10,8 @@
 #define LANE_COUNT 2
 #define CAR_WIDTH 18
 #define CAR_HEIGHT 24
+#define START_SPEED 50.0f
+#define SPEED_ACCELERATION 0.75f
 #define PLAYER_Y 94
 
 enum vehicle_type {
@@ -54,7 +56,7 @@ static void trafficjam_start(void) {
     player_lane = 0;
     player_x = (float)lane_centers[player_lane];
     target_x = player_x;
-    road_speed = 1.7f;
+    road_speed = START_SPEED;
     spawn_distance = 48;
     road_scroll = 0;
     current_score = 0;
@@ -117,9 +119,10 @@ static void update(float delta_seconds, game_input_t input) {
         }
     }
 
-    road_speed += 0.025f * delta_seconds;
-    road_scroll += road_speed;
-    spawn_distance -= road_speed;
+    road_speed += SPEED_ACCELERATION * delta_seconds;
+    const float distance = road_speed * delta_seconds;
+    road_scroll += distance;
+    spawn_distance -= distance;
     if (spawn_distance <= 0) {
         spawn_traffic_vehicle();
     }
@@ -133,7 +136,7 @@ static void update(float delta_seconds, game_input_t input) {
         if (!car->active) {
             continue;
         }
-        car->y += road_speed;
+        car->y += distance;
         const int car_top = (int)car->y;
         const int car_bottom = car_top + car->height;
         const float car_center_x = (float)lane_centers[car->lane];
