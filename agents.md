@@ -10,7 +10,8 @@
 - BOOTSEL is read through the RP2350 QSPI chip-select line. Keep the existing
   flash-safe reader in `pico_games.c`; do not use the QSPI pins for other
   hardware.
-- **Preserve the empirically tested LCD window in `lcd_set_window()`:**
+- **Preserve the empirically tested LCD window in `lcd_set_window()` in
+  `display.c`:**
   columns 1..160 and rows 2..129, with 128 rows transmitted in 320-byte
   scanlines. This specific row offset fixed a persistent one- or two-line
   artifact at the bottom of the fitted display. Do not normalize it to a

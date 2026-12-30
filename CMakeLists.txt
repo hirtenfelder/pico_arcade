@@ -37,6 +37,8 @@ pico_sdk_init()
 
 add_executable(pico_games
         pico_games.c
+        display.c
+        menu.c
         games/dino.c
         games/skyhopper.c
         games/trafficjam.c
