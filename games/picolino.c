@@ -11,7 +11,7 @@
 #define OBJECT_CAPACITY 18
 #define START_SPEED 50.0f
 #define MAX_SPEED 50.0f
-#define ANIMAL_SPEED_SCALE 0.72f
+#define ANIMAL_SPEED_SCALE 1.2f
 #define ANIMAL_WALK_PHASE_FRAMES 16u
 #define ANIMAL_SPRITE_WIDTH 20
 #define ROUND_BASE_PATTERN_COUNT 24u
@@ -267,6 +267,22 @@ static void add_platform_enemy(float x, int platform_y, int platform_width) {
     (void)add_object(OBJECT_CRAB, enemy_x, platform_y - 15, 22, 15);
 }
 
+static int theme_collectible_y(float x, int initial_y) {
+    int y = initial_y;
+    for (size_t i = 0; i < OBJECT_CAPACITY; ++i) {
+        const object_t *platform = &objects[i];
+        if (!platform->active || platform->type != OBJECT_PLATFORM ||
+            x + 10.0f <= platform->x || x >= platform->x + platform->width) {
+            continue;
+        }
+        const int above_platform = platform->y - 12;
+        if (y > above_platform) {
+            y = above_platform;
+        }
+    }
+    return y;
+}
+
 static bool should_spawn_theme_collectible(void) {
     if (theme_collectibles_spawned >= 3u) {
         return false;
@@ -379,8 +395,9 @@ static bool spawn_pattern(void) {
 
     if (added && should_spawn_theme_collectible()) {
         const bool in_sky = (next_random() & 1u) != 0;
-        const int collectible_y = in_sky ?
+        const int initial_y = in_sky ?
             36 + (int)(next_random() % 22u) : GROUND_Y - 20;
+        const int collectible_y = theme_collectible_y(x + 42.0f, initial_y);
         if (add_theme_collectible(x + 42.0f, collectible_y,
                                   (uint8_t)theme_collectibles_spawned)) {
             ++theme_collectibles_spawned;
