@@ -6,6 +6,8 @@
 
 #define PICOLINO_THEME_COUNT 8u
 #define PICOLINO_SNOWFLAKE_COUNT 18u
+#define PICOLINO_SPECIAL_EVENT_DURATION 14.0f
+#define PICOLINO_CRYSTAL_BURST_DURATION 0.9f
 
 typedef struct {
     uint16_t sky;
@@ -36,8 +38,10 @@ const char *picolino_theme_name(uint32_t round_number);
 void picolino_draw_background_animation(float scenery_scroll,
                                         float animation_phase,
                                         int ground_y,
-                                        uint32_t round_number,
-                                        float special_event_timer);
+                                        uint32_t round_number);
+void picolino_draw_special_event_overlay(float special_event_timer,
+                                         uint32_t round_number);
+void picolino_draw_crystal_burst(float burst_timer, uint32_t round_number);
 void picolino_draw_theme_collectible(int x, int y, uint32_t theme,
                                      uint8_t variant);
 bool picolino_draw_theme_animal(int x, int y, uint32_t theme,

@@ -103,6 +103,8 @@ static uint32_t extra_lives_awarded;
 static uint32_t lives;
 static float heart_pulse_timer;
 static float special_event_timer;
+static float crystal_burst_timer;
+static bool special_event_triggered;
 static uint32_t random_state = 0x91E10DA5u;
 static uint8_t animation_frame;
 static bool grounded;
@@ -153,6 +155,8 @@ static void begin_round(void) {
     theme_collectibles_spawned = 0;
     theme_collectibles_collected = 0;
     special_event_timer = 0;
+    crystal_burst_timer = 0;
+    special_event_triggered = false;
     const float starting_speed =
         START_SPEED + (float)(round_number - 1u) * 2.0f;
     game_speed = starting_speed < MAX_SPEED ? starting_speed : MAX_SPEED;
@@ -577,6 +581,12 @@ static void update(float delta_seconds, game_input_t input) {
             special_event_timer = 0.0f;
         }
     }
+    if (crystal_burst_timer > 0.0f) {
+        crystal_burst_timer -= delta_seconds;
+        if (crystal_burst_timer < 0.0f) {
+            crystal_burst_timer = 0.0f;
+        }
+    }
     if (round_state != ROUND_ACTIVE) {
         if (input.pressed) {
             if (round_state == ROUND_COMPLETE && round_number < UINT32_MAX) {
@@ -726,7 +736,7 @@ static void update(float delta_seconds, game_input_t input) {
             ++theme_collectibles_collected;
             if (theme_collectibles_collected == 3u) {
                 award_life();
-                special_event_timer = 1.2f;
+                crystal_burst_timer = PICOLINO_CRYSTAL_BURST_DURATION;
             }
             continue;
         }
@@ -770,6 +780,11 @@ static void update(float delta_seconds, game_input_t input) {
         }
     } else if (!has_active_objects()) {
         finish_flag_active = true;
+    }
+    if (!special_event_triggered &&
+        patterns_remaining <= patterns_per_round() / 2u) {
+        special_event_timer = PICOLINO_SPECIAL_EVENT_DURATION;
+        special_event_triggered = true;
     }
     ++animation_frame;
 }
@@ -851,7 +866,7 @@ static void draw_background(void) {
     draw_cloud(126 - (int)(scenery_scroll * 0.09f) % 175, 27, palette->cloud);
     draw_cloud(49 - (int)(scenery_scroll * 0.05f) % 175, 51, palette->cloud);
     picolino_draw_background_animation(scenery_scroll, snow_fall, GROUND_Y,
-                                       round_number, special_event_timer);
+                                       round_number);
 
     const float tree_scroll = scenery_scroll * 0.27f;
     const int first_tree_cell = (int)(tree_scroll / 112.0f) - 1;
@@ -1159,6 +1174,8 @@ static void draw(void) {
     }
     draw_finish_flag();
     draw_picolino();
+    picolino_draw_special_event_overlay(special_event_timer, round_number);
+    picolino_draw_crystal_burst(crystal_burst_timer, round_number);
 
     ui_fill_rect(0, 0, SCREEN_WIDTH, 12, COLOR_BLACK);
     draw_coin_icon(3, 2);

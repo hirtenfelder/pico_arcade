@@ -218,8 +218,7 @@ static void picolino_draw_ocean_bubbles(float scenery_scroll, float bubble_phase
 void picolino_draw_background_animation(float scenery_scroll,
                                         float animation_phase,
                                         int ground_y,
-                                        uint32_t round_number,
-                                        float special_event_timer) {
+                                        uint32_t round_number) {
     switch (picolino_current_theme_index(round_number)) {
     case 3u: // SNOW
         picolino_draw_snow(scenery_scroll, animation_phase, ground_y);
@@ -234,21 +233,104 @@ void picolino_draw_background_animation(float scenery_scroll,
         break;
     }
 
-    if (special_event_timer > 0.0f) {
-        const scenery_palette_t *palette = picolino_current_scenery(round_number);
-        const float progress = 1.0f - special_event_timer / 1.2f;
-        static const int dx[] = {0, 8, 12, 8, 0, -8, -12, -8};
-        static const int dy[] = {-12, -8, 0, 8, 12, 8, 0, -8};
-        const int radius = 4 + (int)(progress * 17.0f);
-        const uint32_t theme = picolino_current_theme_index(round_number);
-        for (size_t i = 0; i < sizeof(dx) / sizeof(dx[0]); ++i) {
-            const int x = 80 + dx[i] * radius / 12;
-            const int y = 54 + dy[i] * radius / 12;
-            ui_fill_rect(x, y, 4, 2, palette->crystal_edge);
-            ui_fill_rect(x - 1, y + 2, 6, 2, palette->crystal);
-            ui_fill_rect(x, y + 1, 4, 2, palette->crystal_highlight);
-            ui_fill_rect(x + 1, y + 3, 2, 1, palette->crystal);
+}
+
+void picolino_draw_special_event_overlay(float special_event_timer,
+                                         uint32_t round_number) {
+    if (special_event_timer <= 0.0f) {
+        return;
+    }
+
+    const scenery_palette_t *palette = picolino_current_scenery(round_number);
+    const uint32_t theme = picolino_current_theme_index(round_number);
+    const float elapsed = PICOLINO_SPECIAL_EVENT_DURATION - special_event_timer;
+    const float fade_time = 3.5f;
+    float intensity = elapsed / fade_time;
+    const float fade_out = special_event_timer / fade_time;
+    if (fade_out < intensity) {
+        intensity = fade_out;
+    }
+    if (intensity < 0.0f) {
+        intensity = 0.0f;
+    } else if (intensity > 1.0f) {
+        intensity = 1.0f;
+    }
+    intensity = intensity * intensity * (3.0f - 2.0f * intensity);
+    const int phase = (int)((PICOLINO_SPECIAL_EVENT_DURATION -
+                             special_event_timer) * 18.0f);
+    static const uint8_t particles[][2] = {
+        {4, 9}, {13, 31}, {22, 57}, {31, 82}, {41, 18}, {50, 44},
+        {61, 70}, {72, 24}, {84, 91}, {96, 50}, {108, 14}, {119, 75},
+        {131, 38}, {143, 101}, {155, 63}, {28, 111}, {68, 8}, {136, 8}
+    };
+
+    const size_t max_particles = sizeof(particles) / sizeof(particles[0]);
+    const size_t particle_count = 4u +
+                                  (size_t)(intensity * (float)(max_particles - 4u));
+    for (size_t i = 0; i < particle_count; ++i) {
+        int x = particles[i][0];
+        int y = particles[i][1];
+        switch (theme) {
+        case 0u: // GREEN: rainstorm over the whole playfield
+            x = (x - phase / 3 + SCREEN_WIDTH) % SCREEN_WIDTH;
+            y = (y + phase * 3) % SCREEN_HEIGHT;
+            ui_fill_rect(x, y, 2, 12, 0x18C7);
+            ui_fill_rect(x + 2, y + 8, 1, 5, 0x5DDF);
+            break;
+        case 1u: // DUSK: sandstorm over the whole playfield
+        case 5u: // DESERT: sandstorm over the whole playfield
+            x = (x - phase * 2 + SCREEN_WIDTH) % SCREEN_WIDTH;
+            ui_fill_rect(x, y, 13, 3, palette->ground_detail);
+            ui_fill_rect(x + 4, y + 4, 8, 2, palette->ground_top);
+            break;
+        case 2u: // NIGHT: dark fog patches
+            x = (x + phase / 4) % SCREEN_WIDTH;
+            ui_fill_rect(x, y, 18, 7, palette->far_mountain);
+            ui_fill_rect(x + 4, y - 3, 12, 4, palette->near_mountain);
+            break;
+        case 3u: // SNOW: blizzard over the whole playfield
+            x = (x - phase / 4 + SCREEN_WIDTH) % SCREEN_WIDTH;
+            y = (y + phase * 2) % SCREEN_HEIGHT;
+            ui_fill_rect(x, y, 2, 11, COLOR_THEME_WHITE);
+            ui_fill_rect(x - 2, y + 4, 6, 2, palette->sky_accent);
+            break;
+        case 4u: // OCEAN: wave spray
+            x = (x + phase) % SCREEN_WIDTH;
+            y = 42 + (y + phase * 2) % 66;
+            ui_fill_rect(x, y, 4, 4, palette->crystal_highlight);
+            ui_fill_rect(x + 3, y + 3, 9, 3, palette->sky_accent);
+            break;
+        case 6u: // ROCKY: dust and falling stones
+            y = (y + phase * 2) % SCREEN_HEIGHT;
+            ui_fill_rect(x, y, 5, 5, palette->ground_detail);
+            ui_fill_rect(x + 2, y - 3, 3, 3, palette->ground_top);
+            break;
+        default: // LAVA: ash and eruption sparks
+            y = (y + phase * 2) % SCREEN_HEIGHT;
+            ui_fill_rect(x, y, 3, 10, palette->lava_crack);
+            ui_fill_rect(x + 3, y - 3, 3, 5, palette->crystal_highlight);
+            break;
         }
+    }
+}
+
+void picolino_draw_crystal_burst(float burst_timer, uint32_t round_number) {
+    if (burst_timer <= 0.0f) {
+        return;
+    }
+
+    const scenery_palette_t *palette = picolino_current_scenery(round_number);
+    const float progress = 1.0f -
+                           burst_timer / PICOLINO_CRYSTAL_BURST_DURATION;
+    static const int dx[] = {0, 8, 12, 8, 0, -8, -12, -8};
+    static const int dy[] = {-12, -8, 0, 8, 12, 8, 0, -8};
+    const int radius = 3 + (int)(progress * 18.0f);
+    for (size_t i = 0; i < sizeof(dx) / sizeof(dx[0]); ++i) {
+        const int x = 80 + dx[i] * radius / 12;
+        const int y = 54 + dy[i] * radius / 12;
+        ui_fill_rect(x, y, 3, 2, palette->crystal_edge);
+        ui_fill_rect(x + 1, y - 2, 1, 6, palette->crystal_highlight);
+        ui_fill_rect(x - 1, y, 5, 1, palette->crystal);
     }
 }
 
